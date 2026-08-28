@@ -1,5 +1,22 @@
 # AGENTS.md — MVP "Verlan.ai"
 
+> ## État au 2026-08-28 — LE MVP EST CONSTRUIT ET VÉRIFIÉ
+>
+> Ne pas reconstruire. Ne pas « corriger » vers une version antérieure de ce
+> document : les §2, §3, §15 et §34 ont été volontairement modifiés (comptes,
+> Supabase, historique). Lire ce bandeau avant toute modification importante.
+>
+> - Dépôt privé : https://github.com/Anaslrhazouli/VerlanAI
+> - Supabase : projet `odjfxslgzyqlmrdsubzn`, migrations dans `supabase/migrations/`
+> - `pnpm lint` / `typecheck` / `test` (35) / `build` : tous verts
+> - `pnpm eval` : 12 fixtures §25 vertes contre la vraie API
+> - Vérifié dans un navigateur réel : inscription, décodage IA, quota 5/jour,
+>   429 au 6ᵉ appel, historique persistant, mode démo sans réseau
+>
+> **Reste ouvert** : Google OAuth non activé côté Supabase ; confirmation email
+> désactivée (à réactiver avant mise en ligne, avec un SMTP tiers) ; paiement
+> des plans `basic` / `pro` non branché.
+
 ## 0. Mission
 
 Construire un MVP web mobile-first qui utilise l'API OpenAI pour **comprendre, décoder et reformuler le français contemporain non standard** :
@@ -161,7 +178,14 @@ Variables :
 ```bash
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-5.6-terra
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ```
+
+Les deux variables Supabase sont **publiques par conception** : la sécurité
+repose sur la Row Level Security, pas sur le secret de la clé. Le préfixe
+`NEXT_PUBLIC_` y est donc légitime — l'interdiction ci-dessous vise
+exclusivement `OPENAI_API_KEY`.
 
 `OPENAI_MODEL` doit être configurable afin de pouvoir tester le coût / qualité.
 
@@ -188,41 +212,49 @@ Toutes les requêtes OpenAI passent par le serveur Next.js.
 
 ## 5. Architecture minimale
 
-Structure recommandée :
+Structure réelle (à jour) :
 
 ```text
+middleware.ts              # rafraîchit la session Supabase à chaque requête
+
 app/
-  page.tsx
-  api/
-    translate/
-      route.ts
+  page.tsx                 # landing (Server Component, lit la session)
+  app/page.tsx             # écran principal
+  login/page.tsx
+  signup/page.tsx
+  auth/actions.ts          # Server Actions : signIn, signUp, Google, signOut
+  auth/callback/route.ts   # échange du code OAuth contre une session
+  api/translate/route.ts   # 400 → 401 → 429 → OpenAI → 502 → 200
+  layout.tsx  globals.css  icon.svg
 
 components/
-  translator.tsx
-  mode-switch.tsx
-  result-panel.tsx
-  term-card.tsx
-  register-badges.tsx
+  translator.tsx           # orchestrateur : démo locale OU appel IA
+  mode-switch.tsx  result-panel.tsx  term-card.tsx  register-badges.tsx
+  copy-button.tsx  logo.tsx  permutation-cycle.tsx
+  auth-form.tsx  user-menu.tsx
 
 lib/
-  openai.ts
-  prompts/
-    translator.ts
-  schemas/
-    translate.ts
+  constants.ts             # MAX_INPUT_CHARS — source unique
+  openai.ts                # Responses API
+  rate-limit.ts            # abstraction checkRateLimit (§18)
+  patterns/                # dictionnaire local du mode démo, SANS IA
+  prompts/translator.ts    # prompt versionné + buildUserInput
+  schemas/                 # Zod + JSON Schema strict (même contrat)
+  supabase/                # clients navigateur et serveur (@supabase/ssr)
+
+supabase/migrations/       # tables, RLS, consume_quota() atomique
 
 tests/
-  translator-fixtures.ts
-  prompt-evals.test.ts
-
-.env.example
-README.md
-AGENTS.md
+  *.test.ts                # 35 tests unitaires, OpenAI et Supabase mockés
+  evals/translator.eval.ts # 12 fixtures §25, vraie API, hors `pnpm test`
 ```
 
 Garder les composants simples.
 
 La logique OpenAI ne doit pas être mélangée avec l'UI.
+
+Trois composants clients seulement (`translator`, `copy-button`,
+`permutation-cycle`, `auth-form`) — tout le reste est rendu côté serveur.
 
 ---
 
@@ -445,15 +477,23 @@ Refuser :
 - intensité invalide ;
 - locale invalide.
 
-Réponse validation :
+### Réponses
 
-```json
-{
-  "error": "INVALID_INPUT"
-}
-```
+| HTTP | Corps | Quand |
+| --- | --- | --- |
+| `400` | `{ "error": "INVALID_INPUT" }` | validation Zod échouée, ou corps non JSON |
+| `401` | `{ "error": "AUTH_REQUIRED" }` | aucune session Supabase |
+| `429` | `{ "error": "QUOTA_EXCEEDED", "used", "quota" }` | quota journalier atteint |
+| `502` | `{ "error": "UPSTREAM_ERROR" }` | JSON du modèle invalide, Zod invalide, ou panne fournisseur |
+| `200` | `TranslationResult` + `usage: { used, quota }` | succès |
 
-avec HTTP `400`.
+**L'ordre des contrôles est un invariant** : entrée → session → quota → OpenAI.
+Chaque étape doit échouer *avant* la suivante. En particulier, un `401` ou un
+`429` ne doit jamais consommer de tokens OpenAI.
+
+Le mode démo (anonyme) n'appelle pas cette route : il s'exécute dans le
+navigateur via `lib/patterns/`. Le `401` est donc le vrai verrou — il tient
+même face à un client modifié ou à un `curl`.
 
 ---
 
@@ -772,6 +812,16 @@ Message utilisateur :
 ### Timeout
 
 > La réponse prend trop de temps. Réessaie.
+
+### Session expirée (`401`)
+
+> Ta session a expiré. Reconnecte-toi.
+
+### Quota atteint (`429`)
+
+Ne pas afficher une erreur rouge : c'est un état normal, pas une panne.
+Afficher un encart avec le compteur (`5 / 5`), rappeler que le compteur repart
+le lendemain, et que le mode démo reste disponible entre-temps.
 
 ### Mauvaise sortie du modèle
 
@@ -1306,50 +1356,79 @@ Ne jamais mettre une vraie clé.
 Le repo doit fournir :
 
 ```bash
-pnpm dev
-pnpm build
-pnpm lint
-pnpm test
+pnpm dev         # serveur de développement
+pnpm build       # build de production
+pnpm lint        # ESLint
+pnpm typecheck   # tsc --noEmit
+pnpm test        # 35 tests unitaires — mockés, gratuits, déterministes
+pnpm eval        # 12 evals §25 — VRAIE API, payants, hors CI
 ```
 
 Toutes doivent fonctionner.
+
+`pnpm eval` est volontairement séparé de `pnpm test` : les fixtures
+linguistiques appellent la vraie API, sont non déterministes et coûtent de
+l'argent. Les mélanger rendrait `pnpm test` lent, instable et payant. Ne pas
+les réunir.
 
 ---
 
 ## 32. Critères de finition
 
-Le travail n'est pas terminé tant que :
+Tous les critères d'origine sont remplis et vérifiés (2026-08-28) :
 
-- [ ] l'app démarre localement ;
-- [ ] la clé OpenAI reste serveur-only ;
-- [ ] `/api/translate` valide ses inputs ;
-- [ ] le projet utilise la Responses API ;
-- [ ] la sortie OpenAI utilise un JSON Schema strict ;
-- [ ] la sortie est revalidée avec Zod ;
-- [ ] `decode` fonctionne ;
-- [ ] `transform` fonctionne ;
-- [ ] les 3 intensités fonctionnent ;
-- [ ] Arabizi est pris en compte ;
-- [ ] le mélange français + darija est pris en compte ;
-- [ ] les classifications incertaines affichent une confiance plus faible ;
-- [ ] aucune origine ethnique/nationale n'est déduite de l'utilisateur ;
-- [ ] les termes sont expliqués ;
-- [ ] l'UI fonctionne sur mobile ;
-- [ ] loading / error / empty states existent ;
-- [ ] copier fonctionne ;
-- [ ] aucun texte utilisateur n'est loggué en production ;
-- [ ] `store: false` est configuré ;
-- [ ] `pnpm lint` passe ;
-- [ ] `pnpm test` passe ;
-- [ ] `pnpm build` passe ;
-- [ ] `.env.example` est fourni ;
-- [ ] README est complet.
+- [x] l'app démarre localement ;
+- [x] la clé OpenAI reste serveur-only ;
+- [x] `/api/translate` valide ses inputs ;
+- [x] le projet utilise la Responses API ;
+- [x] la sortie OpenAI utilise un JSON Schema strict ;
+- [x] la sortie est revalidée avec Zod ;
+- [x] `decode` fonctionne ;
+- [x] `transform` fonctionne ;
+- [x] les 3 intensités fonctionnent ;
+- [x] Arabizi est pris en compte ;
+- [x] le mélange français + darija est pris en compte ;
+- [x] les classifications incertaines affichent une confiance plus faible ;
+- [x] aucune origine ethnique/nationale n'est déduite de l'utilisateur ;
+- [x] les termes sont expliqués ;
+- [x] l'UI fonctionne sur mobile ;
+- [x] loading / error / empty states existent ;
+- [x] copier fonctionne ;
+- [x] aucun texte utilisateur n'est loggué en production ;
+- [x] `store: false` est configuré ;
+- [x] `pnpm lint` passe ;
+- [x] `pnpm test` passe ;
+- [x] `pnpm build` passe ;
+- [x] `.env.example` est fourni ;
+- [x] README est complet.
+
+
+Critères ajoutés avec les comptes :
+
+- [x] `/api/translate` renvoie `401` sans session — vérifié en `curl`, hors navigateur ;
+- [x] le quota est consommé côté Postgres, de façon atomique ;
+- [x] la limite vient du plan de l'utilisateur, jamais du client ;
+- [x] `429` au-delà du quota, sans appel OpenAI ;
+- [x] RLS activée et forcée sur toutes les tables ;
+- [x] un utilisateur ne voit ni ne modifie les données d'un autre — vérifié ;
+- [x] le mode démo n'émet aucune requête réseau — vérifié ;
+- [x] le mode démo est toujours affiché comme « SANS IA » ;
+- [x] `pnpm typecheck` passe ;
+- [x] `pnpm eval` passe (12/12).
 
 ---
 
 ## 33. Ordre d'implémentation
 
-L'agent doit construire dans cet ordre :
+> **Ces 12 étapes sont terminées.** Conservées comme trace de la méthode, pas
+> comme travail à faire. Les comptes, le quota et le mode démo ont été ajoutés
+> après, dans une seconde passe.
+>
+> Méthode appliquée pour la suite : une tranche verticale à la fois — un test
+> qui échoue, l'implémentation minimale, on recommence. Ne pas écrire tous les
+> tests d'abord (voir le skill `tdd`).
+
+L'agent a construit dans cet ordre :
 
 ### Étape 1
 
@@ -1439,8 +1518,11 @@ Ne pas implémenter maintenant, mais garder une architecture compatible avec :
 - audio ;
 - conversations ;
 - partage de traduction ;
-- historique ;
-- compte utilisateur ;
+- ~~historique~~ → **fait** (table `translations`, isolée par RLS) ;
+- ~~compte utilisateur~~ → **fait** (Supabase Auth) ;
+- paiement des plans `basic` (2 €/mois, 39/jour) et `pro` (5 €/mois, illimité) :
+  les plans existent déjà en base, seul Stripe reste à brancher — un `update`
+  de `profiles.plan` suffira, aucune refonte ;
 - vote « bonne traduction / mauvaise traduction » ;
 - contribution de nouvelles expressions ;
 - analytics linguistiques anonymisés ;
@@ -1459,17 +1541,30 @@ La priorité actuelle reste :
 
 ## 36. Définition du succès MVP
 
-Une personne qui découvre le site doit pouvoir, sans compte :
+La boucle se joue en deux temps depuis l'ajout des comptes.
+
+**Sans compte** — comprendre en quelques secondes ce que fait le produit :
 
 1. coller une phrase étrange ;
 2. cliquer sur `Décoder` ;
-3. comprendre la phrase en moins de quelques secondes ;
-4. comprendre les principaux termes ;
-5. voir quand l'IA est incertaine ;
-6. tester le sens inverse ;
-7. copier le résultat.
+3. obtenir un résultat immédiat, gratuit, sans inscription ;
+4. **voir que c'est une substitution mot à mot, pas de l'IA** ;
+5. copier le résultat ;
+6. tester le sens inverse.
 
-Si cette boucle est excellente, le MVP est réussi.
+L'écart doit être visible sans être expliqué : le mode démo produit une
+grammaire bancale (« salut frère ce histoire est louche ») et des confiances
+basses. C'est ce manque qui donne envie du compte — pas un argumentaire.
+
+**Avec un compte** — la vraie valeur :
+
+7. une traduction contextuelle, pas un remplacement de mots ;
+8. les termes expliqués un par un ;
+9. l'incertitude affichée quand le sens est ambigu ;
+10. l'historique retrouvé au retour.
+
+Si le passage de la démo au compte se fait sans friction et paraît évident,
+le MVP est réussi.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
