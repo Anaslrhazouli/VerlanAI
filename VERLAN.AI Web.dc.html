@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Public+Sans:ital,wght@0,300;0,400;0,600;0,800;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#F7F4EF; color:#14100D; font-family:"Public Sans", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:#14100D; text-decoration:none; }
+  a:hover { color:#FF5F1F; }
+  textarea { font-family:"Public Sans", system-ui, sans-serif; }
+  @keyframes vl-caret { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+  @keyframes vl-marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+</style>
+</helmet>
+
+<div style="min-height:100vh;">
+
+  <!-- écran switcher -->
+  <div style="position:fixed; z-index:50; bottom:24px; left:50%; transform:translateX(-50%); display:inline-flex; border:1px solid #14100D; background:#F7F4EF;">
+    <button onClick="{{ goLanding }}" style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; padding:11px 18px; border:0; cursor:pointer; background:{{ landingTabBg }}; color:{{ landingTabFg }};">LANDING</button>
+    <button onClick="{{ goApp }}" style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; padding:11px 18px; border:0; cursor:pointer; background:{{ appTabBg }}; color:{{ appTabFg }};">APP</button>
+  </div>
+
+  <!-- ======================= LANDING ======================= -->
+  <sc-if value="{{ onLanding }}" hint-placeholder-val="{{ true }}">
+  <div data-screen-label="Landing">
+
+    <header style="position:sticky; top:0; z-index:40; background:#F7F4EF; border-bottom:1px solid #E2DBD1;">
+      <div style="max-width:1240px; margin:0 auto; padding:16px 32px; display:flex; align-items:center; justify-content:space-between; gap:24px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:22px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+          <div style="display:flex; align-items:flex-start; gap:3px;"><span style="font-family:Anton,sans-serif; font-size:22px;">VERLAN</span><span style="font-family:Anton,sans-serif; font-size:9px; color:#FF5F1F; margin-top:1px;">.AI</span></div>
+        </div>
+        <nav style="display:flex; gap:28px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em;">
+          <a href="#produit">PRODUIT</a>
+          <a href="#exemples">EXEMPLES</a>
+          <a href="#sources">SOURCES</a>
+          <a href="#api">API</a>
+        </nav>
+        <button onClick="{{ goApp }}" style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; font-weight:700; padding:12px 18px; background:#14100D; color:#F7F4EF; border:0; cursor:pointer;" style-hover="background:#FF5F1F; color:#14100D;">OUVRIR L’APP</button>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section style="max-width:1240px; margin:0 auto; padding:72px 32px 0;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:56px; align-items:start;">
+        <div style="display:grid; gap:28px; position:sticky; top:120px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; color:#6B635B;">VERLAN · ARGOT · DARJA · ARABIZI · SMS</div>
+          <h1 style="margin:0; overflow-wrap:break-word; font-family:Anton,sans-serif; font-size:clamp(52px,6.4vw,104px); line-height:.92; text-transform:uppercase; letter-spacing:.005em;">Comprends<br>le français<br><span style="color:#FF5F1F;">d’aujourd’hui.</span></h1>
+          <p style="margin:0; max-width:460px; font-size:21px; line-height:1.5; color:#3A332C; text-wrap:pretty;">Colle une phrase, on te la décode. Ou écris en français standard, on te la retourne en slang. Verlan, argot, darija, Arabizi, SMS — au même endroit.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <button onClick="{{ goApp }}" style="font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.16em; font-weight:700; padding:18px 28px; background:#FF5F1F; color:#14100D; border:0; cursor:pointer;" style-hover="background:#14100D; color:#FF5F1F;">ESSAYER — GRATUIT</button>
+            <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em; color:#6B635B;">SANS COMPTE · 20 PHRASES / JOUR</span>
+          </div>
+        </div>
+
+        <!-- démo live -->
+        <div style="border:1px solid #14100D; background:#FFFFFF;">
+          <div style="display:flex; border-bottom:1px solid #14100D;">
+            <button onClick="{{ setDecode }}" style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:16px; border:0; cursor:pointer; background:{{ decodeBg }}; color:{{ decodeFg }};">DÉCODE</button>
+            <div style="width:1px; background:#14100D;"></div>
+            <button onClick="{{ setTransform }}" style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:16px; border:0; cursor:pointer; background:{{ transformBg }}; color:{{ transformFg }};">TRANSFORME</button>
+          </div>
+          <div style="padding:24px; display:grid; gap:20px;">
+            <div style="display:grid; gap:8px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:#6B635B;">{{ inputLabel }}</div>
+              <textarea onChange="{{ onInput }}" value="{{ input }}" rows="3" placeholder="Colle une phrase…" style="width:100%; box-sizing:border-box; resize:vertical; border:1px solid #E2DBD1; background:#F7F4EF; padding:18px; font-size:21px; line-height:1.45; font-weight:600; color:#14100D; outline-color:#FF5F1F;"></textarea>
+              <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:10px; color:#6B635B;"><span>{{ count }} / 500</span><span>FR · DZ · MA · TN</span></div>
+            </div>
+            <button onClick="{{ run }}" style="font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.16em; font-weight:700; padding:17px; background:#FF5F1F; color:#14100D; border:0; cursor:pointer;" style-hover="background:#14100D; color:#FF5F1F;">{{ ctaLabel }}</button>
+
+            <sc-if value="{{ hasResult }}" hint-placeholder-val="{{ true }}">
+              <div style="display:grid; gap:20px; border-top:1px solid #E2DBD1; padding-top:20px;">
+                <div style="display:grid; gap:10px;">
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:#6B635B;">PHRASE ANALYSÉE</div>
+                  <div style="font-size:17px; line-height:1.5; color:#6B635B;">
+                    <sc-for list="{{ tokens }}" as="tk" hint-placeholder-count="8"><span style="background:{{ tk.bg }}; color:{{ tk.fg }};">{{ tk.text }}</span></sc-for>
+                  </div>
+                </div>
+                <div style="display:grid; gap:10px;">
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:#FF5F1F;">RÉSULTAT</div>
+                  <div style="font-size:25px; line-height:1.35; font-weight:600;">{{ result }}</div>
+                </div>
+                <div style="display:grid; gap:10px;">
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:#6B635B;">TERMES DÉTECTÉS · {{ termCount }}</div>
+                  <div style="display:grid; gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+                    <sc-for list="{{ terms }}" as="t" hint-placeholder-count="4">
+                      <div style="background:#FFFFFF; padding:14px 16px; display:grid; grid-template-columns:110px 1fr auto; gap:14px; align-items:center;">
+                        <span style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">{{ t.word }}</span>
+                        <span style="font-size:15px; color:#3A332C;">{{ t.gloss }}</span>
+                        <span style="font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; padding:5px 8px; background:#FF5F1F; color:#14100D;">{{ t.src }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOURCES marquee -->
+    <section id="sources" style="margin-top:88px; border-top:1px solid #E2DBD1; border-bottom:1px solid #E2DBD1; overflow:hidden; background:#FFFFFF;">
+      <div style="display:flex; width:200%; animation:vl-marquee 34s linear infinite;">
+        <div style="display:flex; gap:56px; padding:22px 28px; width:50%; flex:none; font-family:Anton,sans-serif; font-size:26px; text-transform:uppercase; white-space:nowrap;">
+          <span>Verlan</span><span style="color:#FF5F1F;">Darja DZ</span><span>Argot</span><span style="color:#FF5F1F;">Arabizi</span><span>SMS</span><span style="color:#FF5F1F;">Darja MA</span><span>Internet</span><span style="color:#FF5F1F;">Anglicismes</span><span>Gen Z</span><span style="color:#FF5F1F;">Darja TN</span>
+        </div>
+        <div style="display:flex; gap:56px; padding:22px 28px; width:50%; flex:none; font-family:Anton,sans-serif; font-size:26px; text-transform:uppercase; white-space:nowrap;">
+          <span>Verlan</span><span style="color:#FF5F1F;">Darja DZ</span><span>Argot</span><span style="color:#FF5F1F;">Arabizi</span><span>SMS</span><span style="color:#FF5F1F;">Darja MA</span><span>Internet</span><span style="color:#FF5F1F;">Anglicismes</span><span>Gen Z</span><span style="color:#FF5F1F;">Darja TN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUIT -->
+    <section id="produit" style="max-width:1240px; margin:0 auto; padding:96px 32px;">
+      <div style="display:grid; gap:44px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:clamp(38px,4.4vw,60px); line-height:1; text-transform:uppercase; max-width:800px;">Deux gestes. Un seul champ.</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+          <div style="background:#FFFFFF; padding:34px; display:grid; gap:16px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">01 · DÉCODE</div>
+            <div style="font-family:Anton,sans-serif; font-size:30px; line-height:1.05; text-transform:uppercase;">Complexe → clair</div>
+            <p style="margin:0; font-size:16px; line-height:1.55; color:#3A332C;">Une phrase mélangée arrive : verlan, darija, abréviations. On rend le sens en français standard, et on explique chaque terme séparément.</p>
+          </div>
+          <div style="background:#FFFFFF; padding:34px; display:grid; gap:16px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">02 · TRANSFORME</div>
+            <div style="font-family:Anton,sans-serif; font-size:30px; line-height:1.05; text-transform:uppercase;">Standard → slang</div>
+            <p style="margin:0; font-size:16px; line-height:1.55; color:#3A332C;">Le sens inverse. Tu écris proprement, on te renvoie la version qui se dit vraiment, avec le registre et la région choisis.</p>
+          </div>
+          <div style="background:#FFFFFF; padding:34px; display:grid; gap:16px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">03 · CONTEXTE</div>
+            <div style="font-family:Anton,sans-serif; font-size:30px; line-height:1.05; text-transform:uppercase;">Le sens dépend</div>
+            <p style="margin:0; font-size:16px; line-height:1.55; color:#3A332C;">Un mot peut vouloir dire trois choses. On donne le sens le plus probable, puis les autres, sans trancher à ta place.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPLIT -->
+    <section style="border-top:1px solid #E2DBD1;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr));">
+        <div style="padding:88px 32px; display:grid; gap:14px; justify-items:end; text-align:right;">
+          <div style="max-width:440px; display:grid; gap:14px; justify-items:end;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">CE QUE TU LIS</div>
+            <div style="font-family:Anton,sans-serif; font-size:clamp(30px,3.4vw,46px); line-height:1.02; text-transform:uppercase;">Wsh reuf ce bail est chelou</div>
+          </div>
+        </div>
+        <div style="padding:88px 32px; display:grid; gap:14px; background:#14100D; color:#F7F4EF;">
+          <div style="max-width:440px; display:grid; gap:14px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">CE QUE ÇA VEUT DIRE</div>
+            <div style="font-family:Anton,sans-serif; font-size:clamp(30px,3.4vw,46px); line-height:1.02; text-transform:uppercase;">Salut frérot, cette histoire est louche</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXEMPLES -->
+    <section id="exemples" style="max-width:1240px; margin:0 auto; padding:96px 32px;">
+      <div style="display:grid; gap:44px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap;">
+          <h2 style="margin:0; font-family:Anton,sans-serif; font-size:clamp(38px,4.4vw,60px); line-height:1; text-transform:uppercase; max-width:700px;">Les mots changent. On suit.</h2>
+          <a href="#" style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; border-bottom:1px solid #14100D; padding-bottom:4px;">TOUT LE LEXIQUE →</a>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+          <sc-for list="{{ lexicon }}" as="e" hint-placeholder-count="8">
+            <div style="background:#FFFFFF; padding:26px; display:grid; gap:12px; align-content:start; min-height:180px;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; padding:5px 8px; background:#F7F4EF; border:1px solid #E2DBD1; justify-self:start;">{{ e.src }}</span>
+              <div style="font-family:Anton,sans-serif; font-size:34px; line-height:1; text-transform:uppercase;">{{ e.word }}</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:16px; color:#FF5F1F;">↓</div>
+              <div style="font-size:17px; line-height:1.4; color:#3A332C;">{{ e.gloss }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" style="background:#14100D; color:#F7F4EF;">
+      <div style="max-width:1240px; margin:0 auto; padding:96px 32px; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:48px; align-items:center;">
+        <div style="display:grid; gap:22px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">API</div>
+          <h2 style="margin:0; font-family:Anton,sans-serif; font-size:clamp(36px,4vw,56px); line-height:1; text-transform:uppercase;">Branche le décodeur sur ton produit.</h2>
+          <p style="margin:0; max-width:460px; font-size:18px; line-height:1.55; color:#B9B0A6;">Modération, support client, sous-titres, analyse de commentaires. Une requête, une phrase décodée, les sources détectées.</p>
+          <a href="#" style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; color:#FF5F1F; border-bottom:1px solid #FF5F1F; padding-bottom:4px; justify-self:start;">DOCUMENTATION →</a>
+        </div>
+        <pre style="margin:0; background:#1C1714; border:1px solid #302A24; padding:26px; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; color:#D8D1C7;">POST /v1/decode
+
+{
+  "text": "wsh kho za3ma tu vas tej la khadma",
+  "mode": "decode",
+  "region": "auto"
+}
+
+→ 200
+{
+  "output": "Salut frérot, genre, tu vas laisser
+             tomber le travail",
+  "detected": [
+    { "term": "wsh",   "source": "DARJA_DZ" },
+    { "term": "za3ma", "source": "ARABIZI"  },
+    { "term": "tej",   "source": "VERLAN"   }
+  ]
+}</pre>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="background:#FF5F1F;">
+      <div style="max-width:1240px; margin:0 auto; padding:88px 32px; display:grid; gap:32px; justify-items:center; text-align:center;">
+        <div style="font-family:Anton,sans-serif; font-size:clamp(40px,5vw,66px); text-transform:uppercase; color:#14100D; display:grid; gap:10px; justify-items:center; line-height:1;"><div>{{ permA }}</div><div style="font-size:.52em;">↓</div><div>{{ permB }}</div></div>
+        <button onClick="{{ goApp }}" style="font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.16em; font-weight:700; padding:19px 34px; background:#14100D; color:#F7F4EF; border:0; cursor:pointer;" style-hover="background:#F7F4EF; color:#14100D;">OUVRIR VERLAN.AI</button>
+      </div>
+    </section>
+
+    <footer style="border-top:1px solid #14100D;">
+      <div style="max-width:1240px; margin:0 auto; padding:44px 32px 88px; display:flex; justify-content:space-between; gap:32px; flex-wrap:wrap; align-items:flex-end;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:20px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+          <span style="font-family:Anton,sans-serif; font-size:20px;">VERLAN<span style="font-size:9px; color:#FF5F1F;">.AI</span></span>
+        </div>
+        <div style="display:flex; gap:28px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">
+          <a href="#produit">PRODUIT</a><a href="#api">API</a><a href="#">LEXIQUE</a><a href="#">CONFIDENTIALITÉ</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+  </sc-if>
+
+  <!-- ======================= APP ======================= -->
+  <sc-if value="{{ onApp }}" hint-placeholder-val="{{ true }}">
+  <div data-screen-label="App" style="min-height:100vh; display:grid; grid-template-rows:auto 1fr;">
+
+    <header style="border-bottom:1px solid #E2DBD1; background:#F7F4EF; position:sticky; top:0; z-index:30;">
+      <div style="max-width:1080px; margin:0 auto; padding:14px 32px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:20px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+          <div style="display:flex; align-items:flex-start; gap:3px;"><span style="font-family:Anton,sans-serif; font-size:20px;">VERLAN</span><span style="font-family:Anton,sans-serif; font-size:8px; color:#FF5F1F; margin-top:1px;">.AI</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">
+          <span>14 / 20 AUJOURD’HUI</span>
+          <div style="width:32px; height:32px; background:#14100D; color:#FF5F1F; display:grid; place-items:center; font-family:Anton,sans-serif; font-size:14px;">N</div>
+        </div>
+      </div>
+    </header>
+
+    <main style="max-width:1080px; margin:0 auto; padding:56px 32px 140px; width:100%; box-sizing:border-box;">
+      <div style="max-width:760px; margin:0 auto; display:grid; gap:28px;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+          <div style="display:inline-flex; border:1px solid #14100D;">
+            <button onClick="{{ setDecode }}" style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:13px 24px; border:0; cursor:pointer; background:{{ decodeBg }}; color:{{ decodeFg }};">DÉCODE</button>
+            <button onClick="{{ setTransform }}" style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:13px 24px; border:0; cursor:pointer; background:{{ transformBg }}; color:{{ transformFg }};">TRANSFORME</button>
+          </div>
+          <div style="display:flex; gap:8px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em;">
+            <span style="padding:7px 10px; border:1px solid #14100D; background:#14100D; color:#F7F4EF;">AUTO</span>
+            <span style="padding:7px 10px; border:1px solid #E2DBD1; color:#6B635B;">DZ</span>
+            <span style="padding:7px 10px; border:1px solid #E2DBD1; color:#6B635B;">MA</span>
+            <span style="padding:7px 10px; border:1px solid #E2DBD1; color:#6B635B;">TN</span>
+            <span style="padding:7px 10px; border:1px solid #E2DBD1; color:#6B635B;">FR</span>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:10px;">
+          <textarea onChange="{{ onInput }}" value="{{ input }}" rows="4" placeholder="Colle une phrase…" style="width:100%; box-sizing:border-box; resize:vertical; border:1px solid #14100D; background:#FFFFFF; padding:26px; font-size:27px; line-height:1.4; font-weight:600; color:#14100D; outline-color:#FF5F1F;"></textarea>
+          <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:11px; color:#6B635B;"><span>{{ count }} / 500</span><span>⌘ + ↵ POUR ENVOYER</span></div>
+        </div>
+
+        <button onClick="{{ run }}" style="font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.16em; font-weight:700; padding:20px; background:#FF5F1F; color:#14100D; border:0; cursor:pointer;" style-hover="background:#14100D; color:#FF5F1F;">{{ ctaLabel }}</button>
+
+        <sc-if value="{{ hasResult }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid; gap:32px;">
+            <div style="display:grid; gap:12px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">PHRASE ANALYSÉE</div>
+              <div style="font-size:19px; line-height:1.55; color:#6B635B;">
+                <sc-for list="{{ tokens }}" as="tk" hint-placeholder-count="8"><span style="background:{{ tk.bg }}; color:{{ tk.fg }};">{{ tk.text }}</span></sc-for>
+              </div>
+            </div>
+
+            <div style="display:grid; gap:12px; border-top:1px solid #E2DBD1; padding-top:28px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">RÉSULTAT</div>
+                <div style="display:flex; gap:16px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; color:#6B635B;">
+                  <span style="cursor:pointer;">COPIER</span><span style="cursor:pointer;">RELANCER</span><span style="cursor:pointer;">SIGNALER</span>
+                </div>
+              </div>
+              <div style="font-size:32px; line-height:1.35; font-weight:600;">{{ result }}</div>
+              <div style="font-size:15px; line-height:1.5; color:#6B635B;">{{ note }}</div>
+            </div>
+
+            <div style="display:grid; gap:12px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">TERMES DÉTECTÉS · {{ termCount }}</div>
+              <div style="display:grid; gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+                <sc-for list="{{ terms }}" as="t" hint-placeholder-count="4">
+                  <div style="background:#FFFFFF; padding:18px 20px; display:grid; grid-template-columns:140px 1fr auto; gap:18px; align-items:center;">
+                    <span style="font-family:Anton,sans-serif; font-size:24px; text-transform:uppercase;">{{ t.word }}</span>
+                    <span style="font-size:16px; color:#3A332C;">{{ t.gloss }}</span>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">{{ t.src }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="display:grid; gap:14px; border-top:1px solid #E2DBD1; padding-top:28px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">ESSAIE AVEC</div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <sc-for list="{{ samples }}" as="s" hint-placeholder-count="4">
+              <button onClick="{{ s.pick }}" style="font-family:'Public Sans',sans-serif; font-size:15px; padding:11px 14px; border:1px solid #E2DBD1; background:#FFFFFF; cursor:pointer; text-align:left;" style-hover="border-color:#14100D;">{{ s.text }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:12px; border-top:1px solid #E2DBD1; padding-top:28px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">HISTORIQUE</div>
+          <div style="display:grid; gap:1px; background:#E2DBD1;">
+            <div style="background:#F7F4EF; padding:14px 0; display:grid; grid-template-columns:1fr 1fr auto; gap:18px; align-items:center;"><span style="font-size:16px;">cimer reuf, c’était grave zarbi</span><span style="font-size:16px; color:#6B635B;">merci frérot, c’était vraiment bizarre</span><span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#6B635B;">14:02</span></div>
+            <div style="background:#F7F4EF; padding:14px 0; display:grid; grid-template-columns:1fr 1fr auto; gap:18px; align-items:center;"><span style="font-size:16px;">wesh srab, tu fais quoi ce soir</span><span style="font-size:16px; color:#6B635B;">salut mon pote, tu fais quoi ce soir</span><span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#6B635B;">13:47</span></div>
+            <div style="background:#F7F4EF; padding:14px 0; display:grid; grid-template-columns:1fr 1fr auto; gap:18px; align-items:center;"><span style="font-size:16px;">ce plan est relou mdr</span><span style="font-size:16px; color:#6B635B;">ce plan est pénible, haha</span><span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#6B635B;">13:12</span></div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 1440 },
+  &quot;startScreen&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;landing&quot;, &quot;app&quot;], &quot;default&quot;: &quot;landing&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Écran&quot; }
+}">
+const DICT = {
+  wsh:["salut","DARJA DZ"], wesh:["salut","DARJA DZ"], kho:["frérot","DARJA MA"],
+  za3ma:["genre","ARABIZI"], tej:["laisser tomber","VERLAN"], khadma:["le travail","DARJA DZ"],
+  mtn:["maintenant","SMS"], chelou:["louche","VERLAN"], reuf:["frère","VERLAN"],
+  bail:["histoire","ARGOT"], relou:["pénible","VERLAN"], zarbi:["bizarre","VERLAN"],
+  cimer:["merci","VERLAN"], d7ak:["il a ri","ARABIZI"], grave:["vraiment","ARGOT"],
+  teuf:["fête","VERLAN"], srab:["pote","DARJA DZ"], mdr:["haha","INTERNET"],
+  tt:["tout","SMS"], jpp:["je n’en peux plus","INTERNET"], askip:["apparemment","INTERNET"],
+  seum:["l’amertume","ARGOT"], oklm:["tranquille","SMS"], bg:["beau gosse","SMS"],
+  cheh:["bien fait","DARJA DZ"], hchouma:["la honte","DARJA MA"], barsha:["beaucoup","DARJA TN"]
+};
+const REV = {
+  merci:["cimer","VERLAN"], frère:["reuf","VERLAN"], frere:["reuf","VERLAN"],
+  fête:["teuf","VERLAN"], fete:["teuf","VERLAN"], bizarre:["zarbi","VERLAN"],
+  lourd:["relou","VERLAN"], pénible:["relou","VERLAN"], travail:["boulot","ARGOT"],
+  vraiment:["grave","ARGOT"], pote:["srab","DARJA DZ"], ami:["srab","DARJA DZ"],
+  maintenant:["mtn","SMS"], salut:["wsh","DARJA DZ"], beaucoup:["barsha","DARJA TN"],
+  tranquille:["oklm","SMS"], apparemment:["askip","INTERNET"], genre:["za3ma","ARABIZI"],
+  louche:["chelou","VERLAN"], histoire:["bail","ARGOT"], soirée:["teuf","VERLAN"]
+};
+const SAMPLES = {
+  decode: [
+    "wsh kho za3ma tu vas tej la khadma mtn ?",
+    "ce bail est chelou askip",
+    "cimer reuf, la teuf était grave zarbi",
+    "wesh srab, oklm ou pas ?"
+  ],
+  transform: [
+    "Merci mon frère, cette soirée était vraiment bizarre.",
+    "Salut, tu es tranquille maintenant ?",
+    "Apparemment ce travail est lourd.",
+    "Cette histoire est louche, mon pote."
+  ]
+};
+
+class Component extends DCLogic {
+  state = {
+    screen: this.props.startScreen ?? "landing",
+    mode: "decode",
+    input: "wsh kho za3ma tu vas tej la khadma mtn ?",
+    out: null,
+    perm: 0
+  };
+
+  componentDidMount() {
+    this.run();
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) this.timer = setInterval(() => this.setState(s => ({ perm: s.perm + 1 })), 2400);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  analyse(text, mode) {
+    const map = mode === "decode" ? DICT : REV;
+    const parts = String(text).split(/([A-Za-zÀ-ÿ0-9’']+)/);
+    const tokens = [], terms = [], seen = {};
+    let outWords = "";
+    parts.forEach(part => {
+      const key = part.toLowerCase().replace(/[’']/g, "'");
+      const hit = map[key];
+      if (hit) {
+        tokens.push({ text: part, bg: "#FF5F1F", fg: "#14100D" });
+        outWords += hit[0];
+        if (!seen[key]) { seen[key] = 1; terms.push({ word: part, gloss: hit[0], src: hit[1] }); }
+      } else {
+        tokens.push({ text: part, bg: "transparent", fg: "#6B635B" });
+        outWords += part;
+      }
+    });
+    let result = outWords.replace(/\s+/g, " ").trim();
+    if (result) result = result.charAt(0).toUpperCase() + result.slice(1);
+    return { tokens, terms, result };
+  }
+
+  run = () => {
+    const text = this.state.input.trim();
+    if (!text) { this.setState({ out: null }); return; }
+    this.setState({ out: this.analyse(text, this.state.mode) });
+  };
+
+  setMode = (mode) => {
+    const input = SAMPLES[mode === "decode" ? "decode" : "transform"][0];
+    this.setState({ mode, input, out: this.analyse(input, mode) });
+  };
+
+  renderVals() {
+    const s = this.state;
+    const dec = s.mode === "decode";
+    const out = s.out || { tokens: [], terms: [], result: "" };
+    const pairs = [["MERCI","CIMER"],["BIZARRE","ZARBI"],["LOURD","RELOU"],["FÊTE","TEUF"]];
+    const p = pairs[s.perm % pairs.length];
+    const samples = SAMPLES[dec ? "decode" : "transform"].map(text => ({
+      text,
+      pick: () => this.setState({ input: text, out: this.analyse(text, s.mode) })
+    }));
+    return {
+      onLanding: s.screen === "landing",
+      onApp: s.screen === "app",
+      goLanding: () => { this.setState({ screen: "landing" }); window.scrollTo(0, 0); },
+      goApp: () => { this.setState({ screen: "app" }); window.scrollTo(0, 0); },
+      landingTabBg: s.screen === "landing" ? "#14100D" : "transparent",
+      landingTabFg: s.screen === "landing" ? "#F7F4EF" : "#14100D",
+      appTabBg: s.screen === "app" ? "#14100D" : "transparent",
+      appTabFg: s.screen === "app" ? "#F7F4EF" : "#14100D",
+
+      setDecode: () => this.setMode("decode"),
+      setTransform: () => this.setMode("transform"),
+      decodeBg: dec ? "#14100D" : "transparent",
+      decodeFg: dec ? "#F7F4EF" : "#14100D",
+      transformBg: dec ? "transparent" : "#14100D",
+      transformFg: dec ? "#14100D" : "#F7F4EF",
+
+      input: s.input,
+      count: s.input.length,
+      onInput: (e) => this.setState({ input: e.target.value }),
+      run: this.run,
+      ctaLabel: dec ? "DÉCODER" : "TRANSFORMER",
+      inputLabel: dec ? "PHRASE À DÉCODER" : "PHRASE À TRANSFORMER",
+
+      hasResult: !!s.out && out.result.length > 0,
+      tokens: out.tokens,
+      terms: out.terms,
+      termCount: out.terms.length,
+      result: out.result,
+      note: out.terms.length
+        ? (dec ? "Sens le plus probable selon le contexte. Certains termes ont plusieurs lectures." : "Registre familier, usage France + Maghreb. Ajuste la région pour varier.")
+        : "Aucun terme non standard détecté.",
+
+      samples,
+      permA: p[0],
+      permB: p[1],
+      lexicon: [
+        { word: "Za3ma", gloss: "Genre, soi-disant, comme si", src: "ARABIZI" },
+        { word: "Chelou", gloss: "Bizarre, louche", src: "VERLAN" },
+        { word: "Tej", gloss: "Jeter, laisser tomber, plaquer", src: "VERLAN" },
+        { word: "Khadma", gloss: "Le travail, le boulot", src: "DARJA DZ" },
+        { word: "Askip", gloss: "À ce qu’il paraît", src: "INTERNET" },
+        { word: "Hchouma", gloss: "La honte, la gêne", src: "DARJA MA" },
+        { word: "Barsha", gloss: "Beaucoup, énormément", src: "DARJA TN" },
+        { word: "Oklm", gloss: "Au calme, tranquille", src: "SMS" }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { createMock, getUserMock, rpcMock, insertMock } = vi.hoisted(() => ({
+  createMock: vi.fn(),
+  getUserMock: vi.fn(),
+  rpcMock: vi.fn(),
+  insertMock: vi.fn(),
+}));
+
+vi.mock("openai", () => ({
+  default: class OpenAIMock {
+    responses = { create: createMock };
+  },
+}));
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: { getUser: getUserMock },
+    rpc: rpcMock,
+    from: () => ({ insert: insertMock }),
+  }),
+}));
+
+const { POST } = await import("@/app/api/translate/route");
+
+function postRequest(body: unknown): Request {
+  return new Request("http://localhost/api/translate", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+const DECODE = { mode: "decode", text: "wsh reuf", localeHint: "auto" };
+
+const modelOutput = {
+  result: "Salut frérot",
+  alternative: "",
+  detectedRegisters: [{ label: "verlan", type: "verlan", confidence: 0.9 }],
+  terms: [],
+  contextNote: "",
+};
+
+function signedIn() {
+  getUserMock.mockResolvedValue({ data: { user: { id: "user-1" } }, error: null });
+}
+
+function anonymous() {
+  getUserMock.mockResolvedValue({ data: { user: null }, error: null });
+}
+
+function quotaAllows(used = 1, quota = 5) {
+  rpcMock.mockResolvedValue({ data: [{ allowed: true, used, quota }], error: null });
+}
+
+function quotaDenies(used = 5, quota = 5) {
+  rpcMock.mockResolvedValue({ data: [{ allowed: false, used, quota }], error: null });
+}
+
+function modelReplies(payload: unknown = modelOutput) {
+  createMock.mockResolvedValueOnce({
+    output_text: JSON.stringify(payload),
+    usage: { total_tokens: 200 },
+  });
+}
+
+beforeEach(() => {
+  createMock.mockReset();
+  getUserMock.mockReset();
+  rpcMock.mockReset();
+  insertMock.mockReset();
+  insertMock.mockResolvedValue({ error: null });
+});
+
+describe("POST /api/translate — le compte est exige cote serveur", () => {
+  it("401 AUTH_REQUIRED sans session, sans jamais appeler OpenAI", async () => {
+    anonymous();
+
+    const response = await POST(postRequest(DECODE));
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({ error: "AUTH_REQUIRED" });
+    expect(createMock).not.toHaveBeenCalled();
+    expect(rpcMock).not.toHaveBeenCalled();
+  });
+
+  it("valide l'entree avant meme de regarder la session", async () => {
+    anonymous();
+
+    const response = await POST(postRequest({ mode: "decode", text: "", localeHint: "auto" }));
+
+    expect(response.status).toBe(400);
+    expect(createMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/translate — quota", () => {
+  it("429 QUOTA_EXCEEDED quand le quota est atteint, sans appeler OpenAI", async () => {
+    signedIn();
+    quotaDenies();
+
+    const response = await POST(postRequest(DECODE));
+
+    expect(response.status).toBe(429);
+    const body = await response.json();
+    expect(body.error).toBe("QUOTA_EXCEEDED");
+    expect(body.quota).toBe(5);
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it("consomme le quota AVANT l'appel OpenAI", async () => {
+    signedIn();
+    quotaAllows();
+    modelReplies();
+
+    await POST(postRequest(DECODE));
+
+    expect(rpcMock).toHaveBeenCalledWith("consume_quota");
+    const rpcOrder = rpcMock.mock.invocationCallOrder[0];
+    const openaiOrder = createMock.mock.invocationCallOrder[0];
+    expect(rpcOrder).toBeLessThan(openaiOrder);
+  });
+
+  it("200 renvoie l'usage pour que l'UI affiche « 1 / 5 »", async () => {
+    signedIn();
+    quotaAllows(1, 5);
+    modelReplies();
+
+    const response = await POST(postRequest(DECODE));
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.result).toBe(modelOutput.result);
+    expect(body.usage).toEqual({ used: 1, quota: 5 });
+  });
+});
+
+describe("POST /api/translate — historique", () => {
+  it("enregistre la traduction pour le compte", async () => {
+    signedIn();
+    quotaAllows();
+    modelReplies();
+
+    await POST(postRequest(DECODE));
+
+    expect(insertMock).toHaveBeenCalledTimes(1);
+    const row = insertMock.mock.calls[0][0];
+    expect(row).toMatchObject({
+      user_id: "user-1",
+      mode: "decode",
+      locale_hint: "auto",
+      input_text: "wsh reuf",
+    });
+  });
+
+  it("une panne d'ecriture de l'historique ne prive pas l'utilisateur de sa reponse", async () => {
+    signedIn();
+    quotaAllows();
+    modelReplies();
+    insertMock.mockResolvedValue({ error: { message: "db down" } });
+
+    const response = await POST(postRequest(DECODE));
+
+    // Le quota a ete consomme : l'utilisateur doit recevoir sa traduction.
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ result: modelOutput.result });
+  });
+});

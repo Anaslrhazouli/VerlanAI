@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# env — jamais de clé dans le repo
+.env
+.env*.local
+
+# claude code
+.claude/settings.local.json
+
+# agent skills — code tiers (5,8 Mo, 344 fichiers), sous licences variees.
+# Reinstallables a l'identique : `npx skills add` lit skills-lock.json,
+# qui est versionne avec les hash de chaque skill.
+.claude/skills/
+
+# testing
+coverage/
+test-results/
+playwright-report/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*

@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { LogoLockup } from "@/components/logo";
+import { Translator } from "@/components/translator";
+import { UserMenu } from "@/components/user-menu";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "L'app — Verlan.ai",
+};
+
+/**
+ * Écran principal (DESIGN.md §6) : colonne unique max 760 px,
+ * pas de sidebar, pas de navigation.
+ *
+ * Anonyme → mode démo par patterns. Connecté → IA, plafonnée par le quota.
+ */
+export default async function AppPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let usage: { used: number; quota: number | null } | null = null;
+
+  if (user) {
+    const { data } = await supabase.rpc("quota_status");
+    const row = Array.isArray(data) ? data[0] : data;
+    usage = { used: row?.used ?? 0, quota: row?.quota ?? null };
+  }
+
+  return (
+    <div className="grid min-h-screen grid-rows-[auto_1fr]">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper">
+        <div className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
+          <Link href="/" aria-label="Retour à l'accueil Verlan.ai">
+            <LogoLockup size={20} />
+          </Link>
+          {user ? (
+            <UserMenu
+              email={user.email ?? ""}
+              used={usage?.used ?? 0}
+              quota={usage?.quota ?? null}
+            />
+          ) : (
+            <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.12em]">
+              <span className="hidden text-muted sm:inline">MODE DÉMO</span>
+              <Link
+                href="/login"
+                className="inline-flex min-h-11 items-center px-2 text-muted transition-colors duration-[120ms] hover:text-brand"
+              >
+                CONNEXION
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex min-h-11 items-center bg-ink px-4 py-3 font-bold text-paper transition-colors duration-[120ms] hover:bg-brand hover:text-ink"
+              >
+                CRÉER UN COMPTE
+              </Link>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-[1080px] px-5 pb-32 pt-10 sm:px-8 sm:pt-14">
+        <div className="mx-auto max-w-[760px]">
+          <h1 className="sr-only">
+            Verlan.ai — décode et transforme le français d&rsquo;aujourd&rsquo;hui
+          </h1>
+          <Translator
+            variant="app"
+            isAuthenticated={Boolean(user)}
+            initialUsage={usage}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}

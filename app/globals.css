@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens — DESIGN.md §10. Rayon 0 partout (aucune classe      */
+/* rounded-* dans le code). L'orange est un signal, jamais un fond    */
+/* de page. Separation par filet 1 px ou aplat, jamais par ombre.     */
+/* ------------------------------------------------------------------ */
+
+@theme {
+  --color-paper: #f7f4ef; /* fond light */
+  --color-ink: #14100d; /* texte, wordmark, fond dark */
+  --color-brand: #ff5f1f; /* Orange Retour : CTA, terme detecte, .AI */
+  --color-accent: #12b8a6; /* Vert Clair (reserve) */
+
+  --color-surface: #ffffff; /* textarea, cartes, resultats */
+  --color-surface-2: #efe9e0; /* hover, zones creuses */
+  --color-body: #3a332c; /* corps long */
+  --color-muted: #6b635b; /* Gris Glose : metadonnees, labels */
+  --color-line: #e2dbd1; /* filets 1 px */
+
+  --color-success: #1e9e63;
+  --color-warning: #e8a317;
+  --color-error: #d8402a;
+
+  --font-display: var(--font-anton);
+  --font-body: var(--font-public-sans);
+  --font-mono: var(--font-jetbrains);
+
+  --ease-retour: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-marquee: vl-marquee 34s linear infinite;
+
+  @keyframes vl-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Tokens dark (DESIGN.md §10) — prepares, non actives : pas de toggle MVP. */
+[data-theme="dark"] {
+  --color-paper: #0e0b09;
+  --color-surface: #1c1714;
+  --color-surface-2: #241e1a;
+  --color-body: #d8d1c7;
+  --color-muted: #b9b0a6;
+  --color-line: #302a24;
+  --color-ink: #f7f4ef;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-ink);
+}
+
+/* Motion §7 : positions finales directes, rien ne bouge. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

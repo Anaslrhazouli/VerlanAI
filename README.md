@@ -1,0 +1,158 @@
+# Verlan.ai
+
+**Comprends le français d'aujourd'hui.**
+
+Verlan.ai décode et transforme le français réel : verlan, argot, darija (DZ / MA / TN), Arabizi, langage SMS, internet et anglicismes. Colle une phrase, l'IA te l'explique — ou écris en français standard et récupère la version slang.
+
+- **Décode** — complexe → clair, avec explication terme par terme
+- **Transforme** — standard → familier / argot / street
+
+Ce n'est pas un dictionnaire : c'est une interprétation contextuelle par l'API OpenAI (Responses API + Structured Outputs). Le produit analyse la **langue**, jamais la personne.
+
+## Modèle d'accès
+
+| | Sans compte | Avec un compte |
+| --- | --- | --- |
+| Moteur | Dictionnaire local, **sans IA** | OpenAI, analyse contextuelle |
+| Où | Dans le navigateur | Serveur |
+| Quota | Illimité | **5 / jour** (plan `free`) |
+| Historique | Session uniquement | Persistant et privé |
+
+Le verrou est **côté serveur** : `/api/translate` répond `401` sans session, et le quota est consommé par une fonction Postgres atomique dont la limite est lue depuis le plan de l'utilisateur — jamais transmise par le client.
+
+Les plans `basic` (39/jour) et `pro` (illimité) existent déjà en base ; seul le paiement reste à brancher.
+
+## Prérequis
+
+- Node.js ≥ 20.12
+- pnpm ≥ 10
+- Une clé API OpenAI
+
+## Installation
+
+```bash
+pnpm install
+cp .env.example .env.local
+# renseigner OPENAI_API_KEY dans .env.local
+pnpm dev
+```
+
+L'application tourne sur [http://localhost:3000](http://localhost:3000) — landing sur `/`, application sur `/app`.
+
+## Variables d'environnement
+
+| Variable | Rôle |
+| --- | --- |
+| `OPENAI_API_KEY` | Clé API OpenAI. **Serveur uniquement** — jamais exposée au navigateur, jamais commitée, jamais logguée. |
+| `OPENAI_MODEL` | Modèle utilisé (défaut : `gpt-5.6-terra`). |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL du projet Supabase. Publique par conception. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé anonyme Supabase. **Publique par conception** — la sécurité repose sur la Row Level Security, pas sur le secret de la clé. Sans rapport avec `OPENAI_API_KEY`, qui reste strictement serveur. |
+
+### Changer de modèle OpenAI
+
+Modifier `OPENAI_MODEL` dans `.env.local` puis redémarrer :
+
+```bash
+OPENAI_MODEL=gpt-5.6-luna   # test coût/qualité plus agressif
+```
+
+Après un changement de modèle, lancer `pnpm eval` pour vérifier la qualité linguistique.
+
+## Commandes
+
+```bash
+pnpm dev         # serveur de développement
+pnpm build       # build de production
+pnpm start       # serveur de production
+pnpm lint        # ESLint
+pnpm typecheck   # tsc --noEmit
+pnpm test        # tests unitaires (OpenAI mocké — rapide, gratuit, déterministe)
+pnpm eval        # evals linguistiques (VRAIE API — ~12 appels payants, hors CI)
+```
+
+## Tests
+
+Deux suites, volontairement séparées :
+
+- **`pnpm test`** — validation Zod, `buildUserInput`, contrat complet de `/api/translate` (200 / 400 / 502) avec OpenAI mocké. Aucune clé requise, aucun coût.
+- **`pnpm eval`** — les 12 fixtures linguistiques du cahier des charges (verlan, mélange fr-darija, Arabizi, ambiguïté, 3 intensités…) contre la vraie API, avec des assertions sémantiques souples. À lancer quand le prompt ou le modèle change.
+
+## Build
+
+```bash
+pnpm build && pnpm start
+```
+
+## Déploiement Vercel
+
+1. Importer le repo dans Vercel.
+2. Déclarer `OPENAI_API_KEY` et `OPENAI_MODEL` dans *Project Settings → Environment Variables*.
+3. Déclarer aussi `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. Appliquer les migrations `supabase/migrations/` sur le projet Supabase.
+5. Déployer.
+
+Avant un déploiement public : brancher un rate limiter dans [lib/rate-limit.ts](lib/rate-limit.ts) (Vercel Firewall, Upstash Ratelimit…) — l'abstraction `checkRateLimit(identifier)` est déjà en place et la route la consulte.
+
+## Architecture
+
+```text
+app/
+  page.tsx                 # landing (hero + démo réelle, sections produit)
+  app/page.tsx             # écran principal de l'app
+  api/translate/route.ts   # POST /api/translate — validation, appel OpenAI, revalidation
+  layout.tsx               # fonts, metadata, tokens
+  globals.css              # design tokens (DESIGN.md) + Tailwind
+
+components/
+  translator.tsx           # orchestrateur client (modes, chips, textarea, états)
+  mode-switch.tsx          # switch Décode / Transforme
+  result-panel.tsx         # phrase analysée, résultat, alternative, registres, termes
+  term-card.tsx            # ligne de terme expliqué
+  register-badges.tsx      # badges linguistiques neutres
+  copy-button.tsx          # Copier → Copié ✓
+  logo.tsx                 # « Le Retourné » + wordmark
+  permutation-cycle.tsx    # dispositif MERCI ↓ CIMER
+
+lib/
+  constants.ts             # MAX_INPUT_CHARS (source unique)
+  patterns/                # dictionnaire local du mode démo (sans IA)
+  supabase/                # clients navigateur et serveur (@supabase/ssr)
+  openai.ts                # client Responses API (store:false, effort low)
+  rate-limit.ts            # abstraction checkRateLimit
+  prompts/translator.ts    # prompt versionné + buildUserInput
+  schemas/translate.ts     # Zod : requête + réponse (même contrat que le JSON Schema)
+  schemas/translation-json-schema.ts  # Structured Output strict
+
+supabase/
+  migrations/              # schéma, RLS, consume_quota() atomique
+
+tests/
+  *.test.ts                # suite unitaire (mockée)
+  evals/translator.eval.ts # 12 fixtures linguistiques (vraie API)
+```
+
+Flux d'une requête :
+
+```text
+Sans compte
+  Browser → translateWithPatterns()   # dictionnaire local, aucun réseau
+
+Avec un compte
+  Browser → POST /api/translate
+          → validation Zod                    (400 si invalide)
+          → session Supabase                  (401 si absente)
+          → consume_quota()                   (429 si le quota est atteint)
+          → OpenAI Responses API              (JSON Schema strict, store:false)
+          → revalidation Zod de la sortie     (502 si invalide)
+          → insertion dans l'historique       (best-effort, n'échoue jamais la requête)
+          → réponse JSON + usage { used, quota }
+```
+
+## Confidentialité
+
+- `store: false` sur chaque requête OpenAI — rien n'est conservé par le fournisseur.
+- **Mode démo (sans compte)** : le décodage se fait par dictionnaire local, dans le navigateur. Aucun appel réseau, aucune donnée enregistrée.
+- **Avec un compte** : les traductions sont enregistrées dans un historique privé, isolé par Row Level Security et supprimable par l'utilisateur.
+- Les logs serveur ne contiennent **jamais** le texte utilisateur — uniquement `request_id`, mode, longueur, latence, statut, usage tokens.
+- Aucun contenu utilisateur dans les URLs.
+- La clé API n'existe que côté serveur (`.env.local`, ignoré par git).

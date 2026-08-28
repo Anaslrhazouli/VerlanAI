@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Public+Sans:ital,wght@0,300;0,400;0,600;0,800;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#F7F4EF; color:#14100D; font-family:"Public Sans", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:#FF5F1F; text-decoration:none; border-bottom:1px solid rgba(255,95,31,.35); }
+  a:hover { color:#14100D; border-bottom-color:#14100D; }
+  @keyframes vl-blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+</style>
+</helmet>
+
+<div style="max-width:1280px; margin:0 auto; padding:0 40px 160px;">
+
+  <!-- ===== COVER ===== -->
+  <section data-screen-label="Cover" style="min-height:88vh; display:grid; grid-template-rows:auto 1fr auto; padding:40px 0 64px;">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">
+      <span>Système de marque — V.1</span>
+      <span>Août 2026</span>
+    </div>
+    <div style="display:flex; flex-direction:column; justify-content:center; gap:40px;">
+      <div style="display:flex; align-items:flex-start; gap:28px; flex-wrap:wrap;">
+        <div style="display:flex; flex-direction:column; line-height:.78; font-family:Anton, sans-serif; font-size:96px; letter-spacing:.02em;">
+          <span style="color:#14100D;">V</span>
+          <span style="color:#FF5F1F; transform:rotate(180deg);">V</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div style="display:flex; align-items:flex-start; gap:10px;">
+            <h1 style="margin:0; font-family:Anton, sans-serif; font-size:132px; line-height:.82; letter-spacing:.005em; text-transform:uppercase;">Verlan</h1>
+            <span style="font-family:Anton, sans-serif; font-size:38px; line-height:1; color:#FF5F1F; margin-top:8px;">.AI</span>
+          </div>
+          <p style="margin:0; max-width:560px; font-size:22px; line-height:1.4; color:#3A332C; text-wrap:pretty;">L’IA qui comprend le français d’aujourd’hui. Verlan, argot, darija, Arabizi, SMS, internet — décodé, ou transformé.</p>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em;">
+      <span style="padding:7px 12px; border:1px solid #14100D;">VERLAN</span>
+      <span style="padding:7px 12px; border:1px solid #14100D;">ARGOT</span>
+      <span style="padding:7px 12px; border:1px solid #14100D;">DARJA DZ</span>
+      <span style="padding:7px 12px; border:1px solid #14100D;">DARJA MA</span>
+      <span style="padding:7px 12px; border:1px solid #14100D;">DARJA TN</span>
+      <span style="padding:7px 12px; border:1px solid #14100D;">ARABIZI</span>
+      <span style="padding:7px 12px; border:1px solid #14100D;">SMS</span>
+      <span style="padding:7px 12px; border:1px solid #14100D;">INTERNET</span>
+      <span style="padding:7px 12px; border:1px solid #14100D;">ENGLISH</span>
+    </div>
+  </section>
+
+  <!-- ===== 01 STRATÉGIE ===== -->
+  <section data-screen-label="01 Stratégie" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">01<br>Résumé<br>stratégique</div>
+      <div style="display:grid; gap:28px; max-width:760px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase;">Le français bouge plus vite que les dictionnaires.</h2>
+        <div style="display:grid; gap:20px; font-size:18px; line-height:1.55; color:#3A332C;">
+          <p style="margin:0;"><strong>Positionnement.</strong> VERLAN.AI est le traducteur du français réel : celui des messages, des vocaux, des commentaires, des cours de récré et des groupes WhatsApp. Là où les outils de traduction traitent une langue figée, VERLAN.AI traite une langue vivante, mélangée et régionale. Deux gestes, un seul produit : <strong>décoder</strong> (complexe → clair) et <strong>transformer</strong> (standard → slang).</p>
+          <p style="margin:0;"><strong>Personnalité.</strong> Lucide, rapide, curieuse. La marque connaît le langage sans le mimer : elle explique, elle ne performe pas. Le ton est celui d’un ami cultivé qui traduit sans juger — jamais celui d’un ado en majuscules.</p>
+          <p style="margin:0;"><strong>Différenciation.</strong> Toute l’identité repose sur un seul mécanisme graphique : <strong>l’inversion</strong>. Un mot arrive, il ressort autrement. C’est le principe du verlan, c’est le principe du produit, c’est le principe du logo, de la typographie, du motion et des posts sociaux. La marque est reconnaissable même sans logo : dès qu’un mot se retourne, c’est VERLAN.AI.</p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+          <div style="background:#F7F4EF; padding:20px;"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">CE QU’ON EST</div><div style="margin-top:8px; font-size:17px;">Un décodeur culturel</div></div>
+          <div style="background:#F7F4EF; padding:20px;"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">CE QU’ON N’EST PAS</div><div style="margin-top:8px; font-size:17px;">Un dictionnaire d’argot</div></div>
+          <div style="background:#F7F4EF; padding:20px;"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">MÉCANIQUE</div><div style="margin-top:8px; font-size:17px;">Inversion, toujours</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 02 DIRECTIONS LOGO ===== -->
+  <section data-screen-label="02 Directions logo" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">02<br>Quatre<br>directions</div>
+      <div style="display:grid; gap:28px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:700px;">Quatre pistes réellement différentes.</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px;">
+
+          <!-- A -->
+          <div style="border:1px solid #E2DBD1; background:#FFFFFF; display:grid; grid-template-rows:220px auto;">
+            <div style="display:grid; place-items:center; border-bottom:1px solid #E2DBD1;">
+              <div style="display:grid; gap:8px;">
+                <div style="display:flex; gap:8px; margin-left:36px;"><div style="width:36px; height:36px; background:#14100D;"></div><div style="width:36px; height:36px; background:#FF5F1F;"></div></div>
+                <div style="display:flex; gap:8px;"><div style="width:36px; height:36px; background:#FF5F1F;"></div><div style="width:36px; height:36px; background:#14100D;"></div></div>
+              </div>
+            </div>
+            <div style="padding:22px; display:grid; gap:10px; font-size:15px; line-height:1.5; color:#3A332C;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">CONCEPT A — PERMUTATION</div>
+              <div style="font-family:Anton,sans-serif; font-size:24px; color:#14100D; text-transform:uppercase;">Deux blocs qui s’échangent</div>
+              <p style="margin:0;"><strong>Idée.</strong> A B devient B A. Deux carrés décalés en quinconce, le décalage horizontal raconte le déplacement.</p>
+              <p style="margin:0;"><strong>Signification.</strong> La syllabe qui change de place.</p>
+              <p style="margin:0;"><strong>16 px.</strong> Excellent — quatre masses pleines.</p>
+              <p style="margin:0;"><strong>Défaut.</strong> Proche d’un pattern d’app générique si mal cadré.</p>
+            </div>
+          </div>
+
+          <!-- B -->
+          <div style="border:1px solid #E2DBD1; background:#FFFFFF; display:grid; grid-template-rows:220px auto;">
+            <div style="display:grid; place-items:center; border-bottom:1px solid #E2DBD1;">
+              <div style="font-family:Anton,sans-serif; font-size:54px; letter-spacing:.02em; display:flex;">
+                <span>VE</span><span style="display:inline-block; transform:scaleX(-1); color:#FF5F1F;">R</span><span>L</span><span style="display:inline-block; transform:rotate(180deg); color:#FF5F1F;">A</span><span>N</span>
+              </div>
+            </div>
+            <div style="padding:22px; display:grid; gap:10px; font-size:15px; line-height:1.5; color:#3A332C;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">CONCEPT B — LETTRES RETOURNÉES</div>
+              <div style="font-family:Anton,sans-serif; font-size:24px; color:#14100D; text-transform:uppercase;">Le mot se retourne sur lui-même</div>
+              <p style="margin:0;"><strong>Idée.</strong> Deux lettres du wordmark sont miroir : le R et le A. Le mot reste lisible, l’accident se remarque au deuxième regard.</p>
+              <p style="margin:0;"><strong>Signification.</strong> Double lecture instantanée.</p>
+              <p style="margin:0;"><strong>16 px.</strong> Faible sans symbole associé.</p>
+              <p style="margin:0;"><strong>Défaut.</strong> Ne produit pas d’icône autonome.</p>
+            </div>
+          </div>
+
+          <!-- C -->
+          <div style="border:2px solid #14100D; background:#FFFFFF; display:grid; grid-template-rows:220px auto; position:relative;">
+            <div style="position:absolute; top:-1px; right:-1px; background:#FF5F1F; color:#14100D; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em; padding:6px 10px;">RETENU</div>
+            <div style="display:grid; place-items:center; border-bottom:1px solid #E2DBD1;">
+              <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:78px;">
+                <span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span>
+              </div>
+            </div>
+            <div style="padding:22px; display:grid; gap:10px; font-size:15px; line-height:1.5; color:#3A332C;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">CONCEPT C — DOUBLE LECTURE</div>
+              <div style="font-family:Anton,sans-serif; font-size:24px; color:#14100D; text-transform:uppercase;">Le V et son reflet</div>
+              <p style="margin:0;"><strong>Idée.</strong> Un V, et le même V retourné à 180°. Deux registres de langue empilés, un sablier de sens.</p>
+              <p style="margin:0;"><strong>Signification.</strong> Entrée en haut, sortie en bas : décode et transforme dans un seul signe.</p>
+              <p style="margin:0;"><strong>16 px.</strong> Très bon — silhouette symétrique et unique.</p>
+              <p style="margin:0;"><strong>Défaut.</strong> Demande un cadrage strict pour ne pas lire « X ».</p>
+            </div>
+          </div>
+
+          <!-- D -->
+          <div style="border:1px solid #E2DBD1; background:#FFFFFF; display:grid; grid-template-rows:220px auto;">
+            <div style="display:grid; place-items:center; border-bottom:1px solid #E2DBD1;">
+              <div style="font-family:'JetBrains Mono',monospace; font-weight:700; font-size:64px; display:flex; align-items:center; gap:2px;">
+                <span style="color:#14100D;">[</span><span style="color:#FF5F1F;">.</span><span style="color:#14100D;">]</span>
+              </div>
+            </div>
+            <div style="padding:22px; display:grid; gap:10px; font-size:15px; line-height:1.5; color:#3A332C;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">CONCEPT D — PONCTUATION</div>
+              <div style="font-family:Anton,sans-serif; font-size:24px; color:#14100D; text-transform:uppercase;">Le point du .AI mis en boîte</div>
+              <p style="margin:0;"><strong>Idée.</strong> Le point de <em>.AI</em> devient le sujet, tenu entre deux crochets — la marque d’annotation, le mot mis entre parenthèses.</p>
+              <p style="margin:0;"><strong>Signification.</strong> Annotation, sous-titre, glose.</p>
+              <p style="margin:0;"><strong>16 px.</strong> Bon mais fragile en négatif.</p>
+              <p style="margin:0;"><strong>Défaut.</strong> Territoire outil de développeur.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="background:#14100D; color:#F7F4EF; padding:32px; display:grid; gap:12px; max-width:860px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; color:#FF5F1F;">DÉCISION</div>
+          <p style="margin:0; font-size:19px; line-height:1.5;">On retient le <strong>Concept C</strong>. C’est le seul qui produit à la fois un symbole autonome lisible à 16 px, une mécanique de motion évidente (le V du haut bascule et devient celui du bas) et un système extensible : n’importe quel mot peut être « retourné » selon la même règle. A reste comme pattern secondaire, B comme traitement éditorial ponctuel, D est écarté.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 03 LOGO FINAL ===== -->
+  <section data-screen-label="03 Logo final" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">03<br>Logo<br>final</div>
+      <div style="display:grid; gap:32px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:700px;">Le Retourné.</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:24px;">
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:56px; display:grid; place-items:center;">
+            <div style="display:flex; align-items:center; gap:20px;">
+              <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:64px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+              <div style="display:flex; align-items:flex-start; gap:6px;">
+                <span style="font-family:Anton,sans-serif; font-size:56px; line-height:.9; text-transform:uppercase;">Verlan</span>
+                <span style="font-family:Anton,sans-serif; font-size:19px; color:#FF5F1F; margin-top:3px;">.AI</span>
+              </div>
+            </div>
+          </div>
+          <div style="background:#14100D; border:1px solid #14100D; padding:56px; display:grid; place-items:center;">
+            <div style="display:flex; align-items:center; gap:20px;">
+              <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:64px; color:#F7F4EF;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+              <div style="display:flex; align-items:flex-start; gap:6px; color:#F7F4EF;">
+                <span style="font-family:Anton,sans-serif; font-size:56px; line-height:.9; text-transform:uppercase;">Verlan</span>
+                <span style="font-family:Anton,sans-serif; font-size:19px; color:#FF5F1F; margin-top:3px;">.AI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;">
+          <div style="display:grid; gap:12px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">CONSTRUCTION</div>
+            <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:24px; display:grid; place-items:center; position:relative; min-height:200px;">
+              <sc-if value="{{ showGrid }}" hint-placeholder-val="{{ true }}">
+                <div style="position:absolute; inset:24px; background-image:linear-gradient(#FF5F1F22 1px, transparent 1px), linear-gradient(90deg, #FF5F1F22 1px, transparent 1px); background-size:16px 16px;"></div>
+              </sc-if>
+              <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:96px; position:relative;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Le symbole tient dans un carré de 8 × 8 unités. Chaque V occupe 4 unités de hauteur, sommets alignés sur l’axe central. Aucun chevauchement, aucun contour.</p>
+          </div>
+          <div style="display:grid; gap:12px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">ESPACE DE PROTECTION</div>
+            <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:24px; display:grid; place-items:center; min-height:200px;">
+              <div style="border:1px dashed #FF5F1F; padding:32px;">
+                <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:64px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+              </div>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Marge minimale égale à la hauteur d’un V (½ du symbole) sur les quatre côtés. Rien ne rentre dedans : ni texte, ni image, ni bord de page.</p>
+          </div>
+          <div style="display:grid; gap:12px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">TAILLES MINIMUM</div>
+            <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:24px; display:flex; align-items:flex-end; justify-content:center; gap:28px; min-height:200px;">
+              <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:14px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+              <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:24px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+              <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:44px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+              <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:72px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Symbole : 16 px minimum (favicon). Logo horizontal complet : 96 px de large minimum ; en dessous, symbole seul.</p>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:16px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">WORDMARK — VARIANTES VALIDÉES</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+            <div style="background:#FFFFFF; padding:32px; display:grid; gap:16px; place-items:center;">
+              <div style="display:flex; align-items:flex-start; gap:5px;"><span style="font-family:Anton,sans-serif; font-size:40px; line-height:.9;">VERLAN</span><span style="font-family:Anton,sans-serif; font-size:14px; color:#FF5F1F; margin-top:2px;">.AI</span></div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; color:#6B635B;">PRINCIPAL — .AI EN EXPOSANT</div>
+            </div>
+            <div style="background:#FFFFFF; padding:32px; display:grid; gap:16px; place-items:center;">
+              <div style="display:flex; flex-direction:column; align-items:flex-start; line-height:.86;"><span style="font-family:Anton,sans-serif; font-size:40px;">VERLAN</span><span style="font-family:Anton,sans-serif; font-size:16px; color:#FF5F1F; align-self:flex-end;">.AI</span></div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; color:#6B635B;">EMPILÉ — FORMATS CARRÉS</div>
+            </div>
+            <div style="background:#FFFFFF; padding:32px; display:grid; gap:16px; place-items:center;">
+              <div style="font-family:'JetBrains Mono',monospace; font-weight:700; font-size:24px; letter-spacing:-.02em;">verlan<span style="color:#FF5F1F;">.ai</span></div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; color:#6B635B;">TECHNIQUE — DOC, CLI, FOOTER</div>
+            </div>
+            <div style="background:#FFFFFF; padding:32px; display:grid; gap:16px; place-items:center;">
+              <div style="font-family:Anton,sans-serif; font-size:40px; display:flex;"><span>VE</span><span style="display:inline-block; transform:scaleX(-1); color:#FF5F1F;">R</span><span>LAN</span></div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; color:#6B635B;">ÉDITORIAL — R MIROIR, USAGE RARE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04 PALETTE ===== -->
+  <section data-screen-label="04 Palette" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">04<br>Palette</div>
+      <div style="display:grid; gap:28px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:700px;">Orange Retour, encre chaude, papier.</h2>
+        <p style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:#3A332C;">Un orange saturé et légèrement rouge, jamais vu dans le SaaS IA : la couleur du surligneur, de l’annotation, du mot qu’on retient. Il n’est jamais utilisé en aplat plein écran ni en dégradé — uniquement comme signal. Le reste de la marque vit en encre chaude sur papier.</p>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+          <div style="background:#FFF;"><div style="height:120px; background:#FF5F1F;"></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">Orange Retour</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#FF5F1F<br>rgb(255, 95, 31)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Brand Primary.</strong> Signal d’inversion : CTA, terme détecté, .AI, actif.</div></div></div>
+          <div style="background:#FFF;"><div style="height:120px; background:#14100D;"></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">Encre</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#14100D<br>rgb(20, 16, 13)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Brand Secondary.</strong> Texte, wordmark, fond dark mode.</div></div></div>
+          <div style="background:#FFF;"><div style="height:120px; background:#12B8A6;"></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">Vert Clair</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#12B8A6<br>rgb(18, 184, 166)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Accent.</strong> Le côté « français clair » du split. Jamais avec l’orange en dégradé.</div></div></div>
+          <div style="background:#FFF;"><div style="height:120px; background:#F7F4EF; border-bottom:1px solid #E2DBD1;"></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">Papier</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#F7F4EF<br>rgb(247, 244, 239)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Background Light.</strong> Fond par défaut, light mode.</div></div></div>
+          <div style="background:#FFF;"><div style="height:120px; background:#0E0B09;"></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">Nuit</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#0E0B09<br>rgb(14, 11, 9)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Background Dark.</strong> Fond par défaut, dark mode.</div></div></div>
+          <div style="background:#FFF;"><div style="height:120px; background:#FFFFFF; border-bottom:1px solid #E2DBD1;"></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">Surface</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#FFFFFF / #1C1714<br>rgb(255,255,255) / rgb(28,23,20)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Surface.</strong> Textarea, cartes, résultats.</div></div></div>
+          <div style="background:#FFF;"><div style="height:120px; background:#6B635B;"></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">Gris Glose</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#6B635B<br>rgb(107, 99, 91)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Text Secondary.</strong> Métadonnées, labels, définitions.</div></div></div>
+          <div style="background:#FFF;"><div style="height:120px; background:#E2DBD1;"></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">Bord</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#E2DBD1 / #302A24<br>rgb(226,219,209) / rgb(48,42,36)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Border.</strong> 1 px, jamais d’ombre portée.</div></div></div>
+          <div style="background:#FFF;"><div style="height:120px; display:grid; grid-template-columns:repeat(3,1fr);"><div style="background:#1E9E63;"></div><div style="background:#E8A317;"></div><div style="background:#D8402A;"></div></div><div style="padding:18px; display:grid; gap:6px;"><div style="font-family:Anton,sans-serif; font-size:20px; text-transform:uppercase;">États</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">#1E9E63 · rgb(30,158,99)<br>#E8A317 · rgb(232,163,23)<br>#D8402A · rgb(216,64,42)</div><div style="font-size:14px; line-height:1.45; color:#3A332C;"><strong>Success / Warning / Error.</strong> Système uniquement, jamais décoratifs.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 05 TYPOGRAPHIE ===== -->
+  <section data-screen-label="05 Typographie" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">05<br>Typographie</div>
+      <div style="display:grid; gap:32px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:700px;">Deux familles. Une voix.</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:24px;">
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:28px; display:grid; gap:16px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">DISPLAY — ANTON</div>
+            <div style="font-family:Anton,sans-serif; font-size:64px; line-height:.92; text-transform:uppercase;">Cimer<br>Reuf</div>
+            <div style="font-family:Anton,sans-serif; font-size:24px; letter-spacing:.02em;">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>0123456789 ÉÈÀÇ</div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Titres, campagne, social, wordmark. Un seul poids, toujours en capitales, interlettrage serré. <a href="https://fonts.google.com/specimen/Anton">fonts.google.com/specimen/Anton</a> — SIL Open Font License.</p>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:28px; display:grid; gap:16px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">INTERFACE — PUBLIC SANS</div>
+            <div style="font-size:34px; line-height:1.15; font-weight:800;">Colle la phrase.<br>On te la décode.</div>
+            <div style="font-size:18px; line-height:1.5;">é è à ç · 3 7 9 · za3ma · d7ak · n3as · VERLAN.AI</div>
+            <div style="display:flex; gap:22px; font-size:26px; align-items:baseline;"><span>Il1</span><span>O0</span><span style="font-family:'JetBrains Mono',monospace; font-size:22px; color:#6B635B;">Il1 O0</span></div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Textarea, boutons, résultats, définitions. I / l / 1 et O / 0 restent distincts, les chiffres de l’Arabizi (3, 7, 9) lisibles en corps de texte. <a href="https://fonts.google.com/specimen/Public+Sans">fonts.google.com/specimen/Public+Sans</a> — OFL.</p>
+          </div>
+        </div>
+
+        <div style="background:#14100D; color:#F7F4EF; padding:28px; display:grid; gap:14px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">MONO — JETBRAINS MONO (RÔLE SYSTÈME)</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:20px; line-height:1.5;">wsh [VERLAN] · za3ma [DARJA DZ] · mtn [SMS]</div>
+          <p style="margin:0; font-size:15px; line-height:1.5; color:#B9B0A6; max-width:720px;">Réservée aux badges, labels, métadonnées linguistiques et compteurs. Elle ne sert jamais de police de lecture : c’est la voix de la machine qui annote, pas celle de la marque.</p>
+        </div>
+
+        <div style="display:grid; gap:10px; font-size:15px; color:#3A332C;">
+          <div style="display:grid; grid-template-columns:180px 1fr; gap:16px; border-bottom:1px solid #E2DBD1; padding-bottom:10px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">DISPLAY XL</span><span>Anton 96–160 px · line-height .82 · uppercase</span></div>
+          <div style="display:grid; grid-template-columns:180px 1fr; gap:16px; border-bottom:1px solid #E2DBD1; padding-bottom:10px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">TITRE</span><span>Anton 40–56 px · line-height 1.02</span></div>
+          <div style="display:grid; grid-template-columns:180px 1fr; gap:16px; border-bottom:1px solid #E2DBD1; padding-bottom:10px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">RÉSULTAT</span><span>Public Sans 24–28 px · 600 · line-height 1.4</span></div>
+          <div style="display:grid; grid-template-columns:180px 1fr; gap:16px; border-bottom:1px solid #E2DBD1; padding-bottom:10px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">CORPS</span><span>Public Sans 17–19 px · 400 · line-height 1.55</span></div>
+          <div style="display:grid; grid-template-columns:180px 1fr; gap:16px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#6B635B;">MÉTA</span><span>JetBrains Mono 11–12 px · letter-spacing .12em · uppercase</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 06 SYSTÈME GRAPHIQUE ===== -->
+  <section data-screen-label="06 Système graphique" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">06<br>Système<br>graphique</div>
+      <div style="display:grid; gap:28px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:820px;">Cinq dispositifs. Aucun besoin du logo.</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px;">
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:28px; display:grid; gap:18px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">01 · PERMUTATION</div>
+            <div style="font-family:Anton,sans-serif; font-size:44px; line-height:1; text-transform:uppercase;">
+              <div>{{ permA }}</div>
+              <div style="color:#FF5F1F;">↓</div>
+              <div style="color:#FF5F1F;">{{ permB }}</div>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Un mot, une flèche, son retourné. Le dispositif signature : il fonctionne en affichage, en post, en onboarding.</p>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:28px; display:grid; gap:18px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">02 · TRANSFORMATION</div>
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-family:Anton,sans-serif; font-size:32px; text-transform:uppercase;">
+              <span>Bizarre</span><span style="color:#FF5F1F;">→</span><span style="color:#FF5F1F;">Zarbi</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-family:Anton,sans-serif; font-size:32px; text-transform:uppercase; color:#6B635B;">
+              <span>Lourd</span><span>→</span><span>Relou</span>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Version horizontale, pour les bandeaux, les headers et les séries de mots.</p>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:28px; display:grid; gap:18px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">03 · DÉTECTION</div>
+            <div style="display:grid; gap:10px; font-family:'JetBrains Mono',monospace; font-size:17px;">
+              <div>wsh <span style="color:#FF5F1F;">[VERLAN]</span></div>
+              <div>za3ma <span style="color:#FF5F1F;">[DARJA DZ]</span></div>
+              <div>mtn <span style="color:#FF5F1F;">[SMS]</span></div>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">L’annotation machine : le mot, puis sa source entre crochets. Utilisé dans l’UI et repris tel quel en social.</p>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:0; display:grid; grid-template-rows:1fr auto;">
+            <div style="display:grid; grid-template-columns:1fr 1px 1fr; min-height:180px;">
+              <div style="padding:28px; display:grid; gap:8px; align-content:center;"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">SLANG</div><div style="font-family:Anton,sans-serif; font-size:26px; text-transform:uppercase;">Ce bail est chelou</div></div>
+              <div style="background:#14100D;"></div>
+              <div style="padding:28px; display:grid; gap:8px; align-content:center; background:#14100D; color:#F7F4EF;"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">FRANÇAIS CLAIR</div><div style="font-family:Anton,sans-serif; font-size:26px; text-transform:uppercase;">Cette histoire est louche</div></div>
+            </div>
+            <div style="padding:22px 28px; border-top:1px solid #E2DBD1;"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F; margin-bottom:8px;">04 · SPLIT</div><p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Coupe franche au centre, un registre par moitié. Papier à gauche, encre à droite — jamais l’inverse.</p></div>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:28px; display:grid; gap:18px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">05 · FRAGMENTS</div>
+            <div style="font-family:Anton,sans-serif; font-size:52px; line-height:1; text-transform:uppercase; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px;">
+              <span>CHE</span><span style="display:inline-block; transform:translateY(-14px) rotate(-8deg); color:#FF5F1F;">LOU</span><span style="display:inline-block; transform:translateY(10px);">CHE</span>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Les syllabes se décalent, pivotent de 8° maximum, se répètent. Toujours lisible : le fragment bouge, le mot reste.</p>
+          </div>
+          <div style="background:#FF5F1F; padding:28px; display:grid; gap:18px; align-content:center;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#14100D;">RÈGLE D’OR</div>
+            <div style="font-family:Anton,sans-serif; font-size:38px; line-height:1.02; text-transform:uppercase; color:#14100D;">Si un mot se retourne, c’est nous.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 07 BADGES ===== -->
+  <section data-screen-label="07 Badges" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">07<br>Badges<br>linguistiques</div>
+      <div style="display:grid; gap:28px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:760px;">Des métadonnées, pas des drapeaux.</h2>
+        <p style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:#3A332C;">Tous les badges partagent la même forme, la même typo et la même couleur : encre sur papier, crochets en mono. Aucune couleur nationale, aucune icône culturelle. La seule variation autorisée est l’état actif (orange), qui signale la source détectée dans la phrase analysée.</p>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <sc-for list="{{ badges }}" as="b" hint-placeholder-count="9">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.12em; padding:8px 12px; border:1px solid #14100D; background:#FFFFFF;">{{ b }}</span>
+          </sc-for>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;">
+          <div style="border:1px solid #E2DBD1; background:#FFFFFF; padding:24px; display:grid; gap:14px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">ÉTAT DÉTECTÉ</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.12em; padding:8px 12px; background:#FF5F1F; color:#14100D;">VERLAN</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.12em; padding:8px 12px; background:#FF5F1F; color:#14100D;">DARJA DZ</span>
+            </div>
+          </div>
+          <div style="border:1px solid #E2DBD1; background:#FFFFFF; padding:24px; display:grid; gap:14px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">INLINE, DANS LE TEXTE</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:16px; line-height:1.7;">tej <span style="color:#FF5F1F;">[VERLAN]</span> khadma <span style="color:#FF5F1F;">[DARJA DZ]</span></div>
+          </div>
+          <div style="border:1px solid #302A24; background:#14100D; padding:24px; display:grid; gap:14px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">DARK MODE</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.12em; padding:8px 12px; border:1px solid #4A4239; color:#F7F4EF;">ARABIZI</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.12em; padding:8px 12px; background:#FF5F1F; color:#14100D;">SMS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 08 UI ===== -->
+  <section data-screen-label="08 UI" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">08<br>Interface</div>
+      <div style="display:grid; gap:28px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:760px;">Le champ de saisie est le produit.</h2>
+        <p style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:#3A332C;">Un seul écran. Pas de navigation, pas de sidebar, pas de carte marketing. Le textarea occupe le centre, le résultat s’écrit juste en dessous, les termes détectés se déplient en liste. Le switch DÉCODE / TRANSFORME est le seul contrôle visible.</p>
+
+        <sc-if value="{{ showLight }}" hint-placeholder-val="{{ true }}">
+        <div style="background:#F7F4EF; border:1px solid #E2DBD1; padding:44px;">
+          <div style="max-width:720px; margin:0 auto; display:grid; gap:26px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:22px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+                <div style="display:flex; align-items:flex-start; gap:3px;"><span style="font-family:Anton,sans-serif; font-size:22px;">VERLAN</span><span style="font-family:Anton,sans-serif; font-size:9px; color:#FF5F1F; margin-top:1px;">.AI</span></div>
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">LIGHT</div>
+            </div>
+            <div style="display:inline-flex; border:1px solid #14100D; align-self:start;">
+              <button style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:12px 22px; background:#14100D; color:#F7F4EF; border:0; cursor:pointer;">DÉCODE</button>
+              <button style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:12px 22px; background:transparent; color:#14100D; border:0; cursor:pointer;" style-hover="background:#EFE9E0;">TRANSFORME</button>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:24px; min-height:132px; display:grid; gap:10px; align-content:start;">
+              <div style="font-size:22px; line-height:1.45; font-weight:600;">wsh kho za3ma tu vas tej la khadma mtn<span style="display:inline-block; width:2px; height:22px; background:#FF5F1F; vertical-align:-3px; margin-left:3px; animation:vl-blink 1s step-end infinite;"></span></div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#6B635B;">42 / 500</div>
+            </div>
+            <button style="font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.16em; padding:18px; background:#FF5F1F; color:#14100D; border:0; cursor:pointer; font-weight:700;" style-hover="background:#14100D; color:#FF5F1F;">DÉCODER</button>
+            <div style="display:grid; gap:14px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">RÉSULTAT</div>
+              <div style="font-size:26px; line-height:1.4; font-weight:600;">Frérot, genre, tu vas laisser tomber le travail maintenant ?</div>
+            </div>
+            <div style="display:grid; gap:12px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">TERMES DÉTECTÉS</div>
+              <div style="display:grid; gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+                <div style="background:#FFFFFF; padding:16px 18px; display:grid; grid-template-columns:130px 1fr auto; gap:16px; align-items:center;"><span style="font-family:Anton,sans-serif; font-size:22px; text-transform:uppercase;">Wsh</span><span style="font-size:16px; color:#3A332C;">Interjection d’adresse — « salut », « eh »</span><span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">DARJA DZ</span></div>
+                <div style="background:#FFFFFF; padding:16px 18px; display:grid; grid-template-columns:130px 1fr auto; gap:16px; align-items:center;"><span style="font-family:Anton,sans-serif; font-size:22px; text-transform:uppercase;">Za3ma</span><span style="font-size:16px; color:#3A332C;">Genre, soi-disant, comme si</span><span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">ARABIZI</span></div>
+                <div style="background:#FFFFFF; padding:16px 18px; display:grid; grid-template-columns:130px 1fr auto; gap:16px; align-items:center;"><span style="font-family:Anton,sans-serif; font-size:22px; text-transform:uppercase;">Tej</span><span style="font-size:16px; color:#3A332C;">Jeter, laisser tomber, plaquer</span><span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">VERLAN</span></div>
+                <div style="background:#FFFFFF; padding:16px 18px; display:grid; grid-template-columns:130px 1fr auto; gap:16px; align-items:center;"><span style="font-family:Anton,sans-serif; font-size:22px; text-transform:uppercase;">Mtn</span><span style="font-size:16px; color:#3A332C;">Maintenant</span><span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">SMS</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ showDark }}" hint-placeholder-val="{{ true }}">
+        <div style="background:#0E0B09; border:1px solid #302A24; padding:44px;">
+          <div style="max-width:720px; margin:0 auto; display:grid; gap:26px; color:#F7F4EF;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:22px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+                <div style="display:flex; align-items:flex-start; gap:3px;"><span style="font-family:Anton,sans-serif; font-size:22px;">VERLAN</span><span style="font-family:Anton,sans-serif; font-size:9px; color:#FF5F1F; margin-top:1px;">.AI</span></div>
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">DARK</div>
+            </div>
+            <div style="display:inline-flex; border:1px solid #4A4239; align-self:start;">
+              <button style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:12px 22px; background:transparent; color:#B9B0A6; border:0; cursor:pointer;">DÉCODE</button>
+              <button style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:12px 22px; background:#F7F4EF; color:#14100D; border:0; cursor:pointer;">TRANSFORME</button>
+            </div>
+            <div style="background:#1C1714; border:1px solid #302A24; padding:24px; min-height:132px; display:grid; gap:10px; align-content:start;">
+              <div style="font-size:22px; line-height:1.45; font-weight:600;">Merci mon frère, cette soirée était vraiment bizarre.</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#6B635B;">51 / 500</div>
+            </div>
+            <button style="font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.16em; padding:18px; background:#FF5F1F; color:#14100D; border:0; cursor:pointer; font-weight:700;">TRANSFORMER</button>
+            <div style="display:grid; gap:14px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">RÉSULTAT</div>
+              <div style="font-size:26px; line-height:1.4; font-weight:600;">Cimer reuf, cette soirée était grave zarbi.</div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">CIMER · VERLAN</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">REUF · VERLAN</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">ZARBI · VERLAN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 09 MOTION ===== -->
+  <section data-screen-label="09 Motion" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">09<br>Motion</div>
+      <div style="display:grid; gap:28px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:760px;">Le mouvement dit l’inversion. Rien d’autre.</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px;">
+          <div style="background:#14100D; color:#F7F4EF; padding:28px; display:grid; gap:16px; min-height:220px; align-content:center;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">SWAP — 240 MS</div>
+            <div style="font-family:Anton,sans-serif; font-size:52px; line-height:1; text-transform:uppercase;">{{ swapWord }}</div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#B9B0A6;">Les syllabes glissent l’une sur l’autre et permutent. Aucun fondu : elles se déplacent, on doit voir le trajet.</p>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:28px; display:grid; gap:16px; min-height:220px; align-content:center;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">SCAN — 400 MS</div>
+            <div style="font-size:22px; line-height:1.5;">wsh <span style="background:#FF5F1F;">kho</span> za3ma tu vas <span style="background:#FF5F1F;">tej</span> la khadma</div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Après envoi, un surlignage orange balaie la phrase de gauche à droite et s’arrête sur les termes détectés.</p>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:28px; display:grid; gap:16px; min-height:220px; align-content:center;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">SWITCH — 180 MS</div>
+            <div style="display:flex; align-items:center; gap:12px; font-family:'JetBrains Mono',monospace; font-size:15px; letter-spacing:.1em;">
+              <span style="padding:10px 14px; background:#14100D; color:#F7F4EF;">DÉCODE</span>
+              <span style="color:#FF5F1F; font-size:22px;">↔</span>
+              <span style="padding:10px 14px; border:1px solid #14100D;">TRANSFORME</span>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Le pavé noir ne fond pas : il traverse. Le symbole du logo pivote de 180° dans le même temps.</p>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:8px; font-size:16px; line-height:1.6; color:#3A332C; max-width:760px;">
+          <div>· Durées : 120 ms (état), 180 ms (switch), 240 ms (permutation), 400 ms (scan). Jamais au-delà.</div>
+          <div>· Easing unique : <span style="font-family:'JetBrains Mono',monospace; font-size:14px;">cubic-bezier(.2,.8,.2,1)</span>.</div>
+          <div>· Le mouvement est toujours horizontal ou une rotation de 180°. Pas d’échelle, pas de rebond, pas de parallaxe.</div>
+          <div>· <span style="font-family:'JetBrains Mono',monospace; font-size:14px;">prefers-reduced-motion</span> : les positions finales s’affichent directement, le surlignage reste, rien ne bouge.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 10 TON DE VOIX + TAGLINES ===== -->
+  <section data-screen-label="10 Ton de voix" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">10<br>Ton de voix<br>&amp; taglines</div>
+      <div style="display:grid; gap:32px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:820px;">On maîtrise le langage. On ne joue pas un personnage.</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px;">
+          <div style="border:1px solid #1E9E63; background:#FFFFFF; padding:26px; display:grid; gap:14px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#1E9E63;">ON DIT</div>
+            <div style="display:grid; gap:12px; font-size:19px; line-height:1.45;">
+              <div>« Colle la phrase. On te la décode. »</div>
+              <div>« Ça veut dire quoi, <em>za3ma</em> ? »</div>
+              <div>« Du slang au français clair. »</div>
+              <div>« Trois sens possibles. Voilà le plus probable. »</div>
+            </div>
+          </div>
+          <div style="border:1px solid #D8402A; background:#FFFFFF; padding:26px; display:grid; gap:14px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#D8402A;">ON NE DIT PAS</div>
+            <div style="display:grid; gap:12px; font-size:19px; line-height:1.45; color:#6B635B; text-decoration:line-through; text-decoration-color:#D8402A;">
+              <div>« Wsh mon reuf balance ton bail ici frère »</div>
+              <div>« Révolutionne ta compréhension linguistique »</div>
+              <div>« Notre IA de pointe propulsée par… »</div>
+              <div>« Le dictionnaire ultime de l’argot »</div>
+            </div>
+          </div>
+          <div style="background:#14100D; color:#F7F4EF; padding:26px; display:grid; gap:14px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">RÈGLES</div>
+            <div style="display:grid; gap:10px; font-size:16px; line-height:1.5; color:#D8D1C7;">
+              <div>Phrases courtes. Verbes actifs. Tutoiement.</div>
+              <div>Le slang apparaît en <em>exemple</em>, jamais comme voix de marque.</div>
+              <div>Aucun emoji dans l’UI ni dans les titres.</div>
+              <div>On explique le contexte, on ne tranche pas à sa place.</div>
+              <div>Drôle par la justesse, jamais par le clin d’œil appuyé.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:16px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">22 TAGLINES</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1px; background:#E2DBD1; border:1px solid #E2DBD1;">
+            <sc-for list="{{ taglines }}" as="t" hint-placeholder-count="20">
+              <div style="background:#FFFFFF; padding:18px 20px; display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center;">
+                <span style="font-size:19px; line-height:1.35;">{{ t.line }}</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; color:#6B635B;">{{ t.tag }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 11 APP ICONS + ICONOGRAPHIE ===== -->
+  <section data-screen-label="11 App icons" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">11<br>App icons<br>&amp; icônes</div>
+      <div style="display:grid; gap:32px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:760px;">Trois directions d’icône.</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px;">
+          <div style="display:grid; gap:16px;">
+            <div style="background:#FF5F1F; border-radius:26px; aspect-ratio:1; display:grid; place-items:center;">
+              <div style="display:flex; flex-direction:column; line-height:.72; font-family:Anton,sans-serif; font-size:104px; color:#14100D;"><span>V</span><span style="transform:rotate(180deg);">V</span></div>
+            </div>
+            <div style="display:flex; gap:12px; align-items:flex-end;">
+              <div style="background:#FF5F1F; border-radius:10px; width:56px; height:56px; display:grid; place-items:center;"><div style="display:flex; flex-direction:column; line-height:.72; font-family:Anton,sans-serif; font-size:24px; color:#14100D;"><span>V</span><span style="transform:rotate(180deg);">V</span></div></div>
+              <div style="background:#FF5F1F; border-radius:7px; width:32px; height:32px; display:grid; place-items:center;"><div style="display:flex; flex-direction:column; line-height:.72; font-family:Anton,sans-serif; font-size:13px; color:#14100D;"><span>V</span><span style="transform:rotate(180deg);">V</span></div></div>
+              <div style="background:#FF5F1F; border-radius:4px; width:16px; height:16px; display:grid; place-items:center;"><div style="display:flex; flex-direction:column; line-height:.7; font-family:Anton,sans-serif; font-size:7px; color:#14100D;"><span>V</span><span style="transform:rotate(180deg);">V</span></div></div>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">ICÔNE 1 — LE RETOURNÉ</div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Direction recommandée. Le symbole de marque, encre sur orange. Reconnaissable dès 16 px, unique dans une grille d’apps.</p>
+          </div>
+          <div style="display:grid; gap:16px;">
+            <div style="background:#14100D; border-radius:26px; aspect-ratio:1; display:grid; place-items:center; position:relative; overflow:hidden;">
+              <div style="width:60%; height:60%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px;">
+                <div style="background:#F7F4EF;"></div><div style="background:#FF5F1F;"></div>
+                <div style="background:#FF5F1F;"></div><div style="background:#F7F4EF;"></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:12px; align-items:flex-end;">
+              <div style="background:#14100D; border-radius:10px; width:56px; height:56px; display:grid; place-items:center;"><div style="width:60%; height:60%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px;"><div style="background:#F7F4EF;"></div><div style="background:#FF5F1F;"></div><div style="background:#FF5F1F;"></div><div style="background:#F7F4EF;"></div></div></div>
+              <div style="background:#14100D; border-radius:7px; width:32px; height:32px; display:grid; place-items:center;"><div style="width:60%; height:60%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px;"><div style="background:#F7F4EF;"></div><div style="background:#FF5F1F;"></div><div style="background:#FF5F1F;"></div><div style="background:#F7F4EF;"></div></div></div>
+              <div style="background:#14100D; border-radius:4px; width:16px; height:16px; display:grid; place-items:center;"><div style="width:62%; height:62%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:1px;"><div style="background:#F7F4EF;"></div><div style="background:#FF5F1F;"></div><div style="background:#FF5F1F;"></div><div style="background:#F7F4EF;"></div></div></div>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">ICÔNE 2 — LA PERMUTATION</div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Concept A en icône : quatre quarts, deux couleurs croisées. Très solide en petit, moins parlant hors contexte.</p>
+          </div>
+          <div style="display:grid; gap:16px;">
+            <div style="border-radius:26px; aspect-ratio:1; display:grid; grid-template-rows:1fr 1fr; overflow:hidden;">
+              <div style="background:#F7F4EF; display:grid; place-items:center;"><span style="font-family:Anton,sans-serif; font-size:72px; color:#14100D; line-height:1;">A</span></div>
+              <div style="background:#14100D; display:grid; place-items:center;"><span style="font-family:Anton,sans-serif; font-size:72px; color:#FF5F1F; line-height:1; transform:rotate(180deg);">A</span></div>
+            </div>
+            <div style="display:flex; gap:12px; align-items:flex-end;">
+              <div style="border-radius:10px; width:56px; height:56px; display:grid; grid-template-rows:1fr 1fr; overflow:hidden;"><div style="background:#F7F4EF; display:grid; place-items:center;"><span style="font-family:Anton,sans-serif; font-size:20px; color:#14100D;">A</span></div><div style="background:#14100D; display:grid; place-items:center;"><span style="font-family:Anton,sans-serif; font-size:20px; color:#FF5F1F; transform:rotate(180deg);">A</span></div></div>
+              <div style="border-radius:7px; width:32px; height:32px; display:grid; grid-template-rows:1fr 1fr; overflow:hidden;"><div style="background:#F7F4EF; display:grid; place-items:center;"><span style="font-family:Anton,sans-serif; font-size:11px; color:#14100D;">A</span></div><div style="background:#14100D; display:grid; place-items:center;"><span style="font-family:Anton,sans-serif; font-size:11px; color:#FF5F1F; transform:rotate(180deg);">A</span></div></div>
+              <div style="border-radius:4px; width:16px; height:16px; display:grid; grid-template-rows:1fr 1fr; overflow:hidden;"><div style="background:#F7F4EF;"></div><div style="background:#14100D;"></div></div>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#FF5F1F;">ICÔNE 3 — DOUBLE LECTURE</div>
+            <p style="margin:0; font-size:15px; line-height:1.5; color:#3A332C;">Une lettre et son retourné, moitié papier / moitié nuit. Très expressive, mais la lettre se perd sous 24 px.</p>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:16px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#6B635B;">ICONOGRAPHIE UI</div>
+          <p style="margin:0; max-width:720px; font-size:17px; line-height:1.55; color:#3A332C;">Jeu minimal, trait 1,75 px, angles vifs, pas d’arrondi de terminaison. Les icônes directionnelles réutilisent les quatre glyphes du système : ↓ (décoder), ↔ (switch), → (transformer), [ ] (annoter). Aucune icône illustrative, aucun pictogramme culturel.</p>
+          <div style="display:flex; gap:1px; background:#E2DBD1; border:1px solid #E2DBD1; flex-wrap:wrap;">
+            <div style="background:#FFFFFF; width:88px; height:88px; display:grid; place-items:center; font-size:30px; font-family:'JetBrains Mono',monospace;">↓</div>
+            <div style="background:#FFFFFF; width:88px; height:88px; display:grid; place-items:center; font-size:30px; font-family:'JetBrains Mono',monospace;">↔</div>
+            <div style="background:#FFFFFF; width:88px; height:88px; display:grid; place-items:center; font-size:30px; font-family:'JetBrains Mono',monospace;">→</div>
+            <div style="background:#FFFFFF; width:88px; height:88px; display:grid; place-items:center; font-size:30px; font-family:'JetBrains Mono',monospace;">[ ]</div>
+            <div style="background:#FFFFFF; width:88px; height:88px; display:grid; place-items:center; font-size:30px; font-family:'JetBrains Mono',monospace;">/</div>
+            <div style="background:#FFFFFF; width:88px; height:88px; display:grid; place-items:center; font-size:30px; font-family:'JetBrains Mono',monospace;">·</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 12 SOCIAL ===== -->
+  <section data-screen-label="12 Social" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">12<br>Social</div>
+      <div style="display:grid; gap:28px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:760px;">Reconnaissable sans logo géant.</h2>
+        <p style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:#3A332C;">Format vertical 4:5 ou 9:16. Trois gabarits seulement, répétés à l’infini. Le logo reste petit, en bas ; c’est la mise en page qui signe.</p>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;">
+          <div style="aspect-ratio:4/5; background:#F7F4EF; border:1px solid #E2DBD1; padding:28px; display:grid; grid-template-rows:auto 1fr auto; gap:16px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; color:#6B635B;">ÇA VEUT DIRE QUOI</div>
+            <div style="display:grid; align-content:center;"><div style="font-family:Anton,sans-serif; font-size:66px; line-height:.92; text-transform:uppercase;">Za3ma<span style="color:#FF5F1F;">?</span></div></div>
+            <div style="display:flex; align-items:center; gap:8px;"><div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:16px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div><span style="font-family:Anton,sans-serif; font-size:15px;">VERLAN<span style="font-size:8px; color:#FF5F1F;">.AI</span></span></div>
+          </div>
+          <div style="aspect-ratio:4/5; background:#14100D; padding:28px; display:grid; grid-template-rows:1fr auto; gap:16px; color:#F7F4EF;">
+            <div style="display:grid; align-content:center; gap:14px;">
+              <div style="font-size:30px; line-height:1.25; font-weight:600;">Genre.<br>Soi-disant.<br>Comme si.</div>
+              <div style="font-size:17px; color:#B9B0A6;">Ça dépend du contexte.</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; padding:6px 9px; background:#FF5F1F; color:#14100D;">ARABIZI</span>
+              <span style="font-family:Anton,sans-serif; font-size:15px;">VERLAN<span style="font-size:8px; color:#FF5F1F;">.AI</span></span>
+            </div>
+          </div>
+          <div style="aspect-ratio:4/5; background:#FF5F1F; padding:28px; display:grid; grid-template-rows:1fr auto; gap:16px;">
+            <div style="display:grid; align-content:center; font-family:Anton,sans-serif; font-size:60px; line-height:.95; text-transform:uppercase; color:#14100D;">
+              <div>Merci</div><div style="font-size:38px;">↓</div><div>Cimer</div>
+            </div>
+            <div style="font-family:Anton,sans-serif; font-size:15px; color:#14100D;">VERLAN.AI</div>
+          </div>
+          <div style="aspect-ratio:4/5; background:#F7F4EF; border:1px solid #E2DBD1; padding:28px; display:grid; grid-template-rows:1fr auto; gap:16px;">
+            <div style="display:grid; align-content:center;"><div style="font-family:Anton,sans-serif; font-size:44px; line-height:1; text-transform:uppercase;">5 mots que<br><span style="color:#FF5F1F;">Google Traduction</span><br>ne t’expliquera pas</div></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em;">
+              <span style="padding:6px 9px; border:1px solid #14100D;">CHELOU</span>
+              <span style="padding:6px 9px; border:1px solid #14100D;">ZA3MA</span>
+              <span style="padding:6px 9px; border:1px solid #14100D;">TEJ</span>
+              <span style="padding:6px 9px; border:1px solid #14100D;">D7AK</span>
+              <span style="padding:6px 9px; border:1px solid #14100D;">RELOU</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 13 LANDING ===== -->
+  <section data-screen-label="13 Landing" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">13<br>Landing</div>
+      <div style="display:grid; gap:28px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase; max-width:760px;">Le hero, c’est la démo.</h2>
+        <div style="background:#FFFFFF; border:1px solid #E2DBD1; padding:56px 44px;">
+          <div style="max-width:840px; margin:0 auto; display:grid; gap:32px;">
+            <div style="display:flex; align-items:flex-start; gap:6px; justify-content:center;">
+              <span style="font-family:Anton,sans-serif; font-size:56px; line-height:.9; text-transform:uppercase;">Verlan</span>
+              <span style="font-family:Anton,sans-serif; font-size:19px; color:#FF5F1F; margin-top:3px;">.AI</span>
+            </div>
+            <div style="font-family:Anton,sans-serif; font-size:56px; line-height:1; text-transform:uppercase; text-align:center;">Comprends le français d’aujourd’hui.</div>
+            <div style="display:flex; justify-content:center;">
+              <div style="display:inline-flex; border:1px solid #14100D;">
+                <span style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:12px 22px; background:#14100D; color:#F7F4EF;">DÉCODE</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; padding:12px 22px;">TRANSFORME</span>
+              </div>
+            </div>
+            <div style="border:1px solid #E2DBD1; padding:26px; font-size:24px; line-height:1.4; font-weight:600; background:#F7F4EF;">wsh kho za3ma tu vas tej la khadma mtn ?</div>
+            <button style="font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.16em; padding:18px; background:#FF5F1F; color:#14100D; border:0; font-weight:700; cursor:pointer;">DÉCODER</button>
+            <div style="text-align:center; font-size:32px; color:#FF5F1F;">↓</div>
+            <div style="font-size:28px; line-height:1.35; font-weight:600; text-align:center;">Frérot, genre, tu vas laisser tomber le travail maintenant ?</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; border-top:1px solid #E2DBD1; padding-top:28px;">
+              <span style="padding:7px 12px; border:1px solid #14100D;">VERLAN</span>
+              <span style="padding:7px 12px; border:1px solid #14100D;">DARJA</span>
+              <span style="padding:7px 12px; border:1px solid #14100D;">ARGOT</span>
+              <span style="padding:7px 12px; border:1px solid #14100D;">ARABIZI</span>
+              <span style="padding:7px 12px; border:1px solid #14100D;">SMS</span>
+              <span style="padding:7px 12px; border:1px solid #14100D;">INTERNET</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 14 DO / DON'T ===== -->
+  <section data-screen-label="14 Do Dont" style="padding:96px 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">14<br>Do / Don’t</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px;">
+        <div style="border:1px solid #1E9E63; padding:28px; display:grid; gap:14px; background:#FFFFFF;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#1E9E63;">DO</div>
+          <div style="display:grid; gap:12px; font-size:17px; line-height:1.5; color:#3A332C;">
+            <div>Garder l’orange en signal : CTA, terme détecté, .AI.</div>
+            <div>Laisser respirer : le papier est une couleur à part entière.</div>
+            <div>Aligner sur la grille 8 px, bords 1 px, angles droits.</div>
+            <div>Montrer de vraies phrases, avec leurs vraies fautes.</div>
+            <div>Traiter les badges comme des métadonnées neutres.</div>
+            <div>Écrire le slang en exemple, entre guillemets ou en italique.</div>
+          </div>
+        </div>
+        <div style="border:1px solid #D8402A; padding:28px; display:grid; gap:14px; background:#FFFFFF;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; color:#D8402A;">DON’T</div>
+          <div style="display:grid; gap:12px; font-size:17px; line-height:1.5; color:#3A332C;">
+            <div>Pas de dégradé, ni orange→rouge, ni bleu→violet.</div>
+            <div>Pas d’ombre portée, pas de glassmorphism, pas de néon.</div>
+            <div>Pas de graffiti, de mur, de tag, de casquette, de sneaker.</div>
+            <div>Pas de drapeau ni de couleur nationale sur un badge.</div>
+            <div>Pas de sparkle IA, de robot, de cerveau à circuits.</div>
+            <div>Pas d’emoji dans l’interface ni dans les titres.</div>
+            <div>Ne jamais déformer, incliner ou contourner le symbole.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 15 TOKENS ===== -->
+  <section data-screen-label="15 Tokens" style="padding:96px 0 0; border-top:1px solid #E2DBD1;">
+    <div style="display:grid; grid-template-columns:180px 1fr; gap:48px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6B635B;">15<br>Design<br>tokens</div>
+      <div style="display:grid; gap:20px;">
+        <h2 style="margin:0; font-family:Anton,sans-serif; font-size:52px; line-height:1.02; text-transform:uppercase;">Tokens.</h2>
+        <pre style="margin:0; background:#14100D; color:#F7F4EF; padding:32px; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:14px; line-height:1.7;">:root {
+  --brand-primary:    #FF5F1F;  /* Orange Retour */
+  --brand-secondary:  #14100D;  /* Encre */
+  --brand-accent:     #12B8A6;  /* Vert Clair */
+
+  --background:       #F7F4EF;
+  --surface:          #FFFFFF;
+  --surface-secondary:#EFE9E0;
+
+  --text-primary:     #14100D;
+  --text-secondary:   #6B635B;
+
+  --border:           #E2DBD1;
+
+  --success:          #1E9E63;
+  --warning:          #E8A317;
+  --error:            #D8402A;
+
+  --radius-sm:  0px;
+  --radius-md:  0px;
+  --radius-lg:  0px;
+  --radius-xl:  26px;   /* app icon uniquement */
+
+  --font-display: "Anton", sans-serif;
+  --font-body:    "Public Sans", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", monospace;
+}
+
+[data-theme="dark"] {
+  --background:       #0E0B09;
+  --surface:          #1C1714;
+  --surface-secondary:#241E1A;
+  --text-primary:     #F7F4EF;
+  --text-secondary:   #B9B0A6;
+  --border:           #302A24;
+}</pre>
+        <p style="margin:0; max-width:720px; font-size:16px; line-height:1.55; color:#6B635B;">Le rayon nul est une décision : la marque est faite d’angles droits et de coupes franches. Seule l’icône d’application est arrondie, par contrainte de plateforme.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:96px 0 0; border-top:1px solid #E2DBD1; display:grid; gap:20px; justify-items:center; text-align:center;">
+    <div style="display:flex; flex-direction:column; line-height:.74; font-family:Anton,sans-serif; font-size:48px;"><span>V</span><span style="transform:rotate(180deg); color:#FF5F1F;">V</span></div>
+    <div style="font-family:Anton,sans-serif; font-size:34px; text-transform:uppercase;">Les mots changent. On suit.</div>
+    <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; color:#6B635B;">VERLAN.AI — SYSTÈME DE MARQUE V.1</div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;showGrid&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Logo&quot; },
+  &quot;uiMode&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;both&quot;, &quot;light&quot;, &quot;dark&quot;], &quot;default&quot;: &quot;both&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Interface&quot; },
+  &quot;animate&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Motion&quot; }
+}">
+class Component extends DCLogic {
+  state = { i: 0, swap: 0 };
+
+  componentDidMount() {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || this.props.animate === false) return;
+    this.t1 = setInterval(() => this.setState(s => ({ i: s.i + 1 })), 2200);
+    this.t2 = setInterval(() => this.setState(s => ({ swap: s.swap + 1 })), 1400);
+  }
+  componentWillUnmount() { clearInterval(this.t1); clearInterval(this.t2); }
+
+  renderVals() {
+    const pairs = [["MERCI","CIMER"],["BIZARRE","ZARBI"],["LOURD","RELOU"],["FÊTE","TEUF"],["FRÈRE","REUF"]];
+    const p = pairs[this.state.i % pairs.length];
+    const swapPair = ["MER·CI","CI·MER"];
+    return {
+      permA: p[0],
+      permB: p[1],
+      swapWord: swapPair[this.state.swap % 2],
+      showGrid: this.props.showGrid ?? true,
+      showLight: (this.props.uiMode ?? "both") !== "dark",
+      showDark: (this.props.uiMode ?? "both") !== "light",
+      badges: ["VERLAN","ARGOT","DARJA DZ","DARJA MA","DARJA TN","ARABIZI","SMS","INTERNET","ENGLISH"],
+      taglines: [
+        { line: "Le français, décodé.", tag: "SIMPLE" },
+        { line: "Comprends le français d’aujourd’hui.", tag: "PRODUIT" },
+        { line: "L’IA qui comprend le slang.", tag: "IA" },
+        { line: "Le français que les traducteurs ratent.", tag: "COMPARATIF" },
+        { line: "Les mots changent. On suit.", tag: "CULTURE" },
+        { line: "Cimer devient merci.", tag: "VERLAN" },
+        { line: "Tu lis. On décode.", tag: "COURT" },
+        { line: "Du slang au français clair.", tag: "PRODUIT" },
+        { line: "Colle la phrase. On te la décode.", tag: "UI" },
+        { line: "Ça se dit. Maintenant ça se comprend.", tag: "AUDACIEUX" },
+        { line: "Aucune phrase n’est intraduisible.", tag: "AUDACIEUX" },
+        { line: "Le dictionnaire était en retard.", tag: "COMPARATIF" },
+        { line: "Traduis le français en français.", tag: "PARADOXE" },
+        { line: "Deux sens par phrase. On te donne le bon.", tag: "PRODUIT" },
+        { line: "Za3ma, tu comprends vraiment ?", tag: "CULTUREL" },
+        { line: "Ta langue va plus vite que les règles.", tag: "AUDACIEUX" },
+        { line: "Décode. Transforme. Répète.", tag: "COURT" },
+        { line: "Le français réel, pas le français scolaire.", tag: "POSITION" },
+        { line: "On lit entre les syllabes.", tag: "VERLAN" },
+        { line: "Parle comme tu veux. On suit.", tag: "AUDACIEUX" },
+        { line: "Le français a changé. Nous aussi.", tag: "MARQUE" },
+        { line: "Chelou pour toi, clair pour nous.", tag: "DRÔLE" }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
