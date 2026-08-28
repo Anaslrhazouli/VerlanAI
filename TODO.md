@@ -1,0 +1,131 @@
+# Verlan.ai — Backlog
+
+État : MVP construit, testé et vérifié en local. **Pas encore en ligne.**
+Voir le bandeau en tête de [CLAUDE.md](CLAUDE.md) pour l'état technique détaillé.
+
+---
+
+## Les 3 prochaines étapes
+
+### 1. Finir l'historique — ou le retirer
+
+**Le seul endroit où le produit prend sans rendre.**
+
+On enregistre les phrases privées des utilisateurs en base. Pour l'autoriser,
+on a réécrit la promesse de confidentialité du footer et le §15 du spec. Mais
+l'UI ne relit jamais ces lignes : au rechargement, l'historique est vide.
+
+Aujourd'hui on a donc **le coût en confidentialité sans le bénéfice**. C'est à
+finir ou à assumer autrement — pas à laisser en l'état.
+
+- [ ] Lire les 10 dernières `translations` dans [app/app/page.tsx](app/app/page.tsx) (Server Component) et les passer en `initialHistory` au `Translator`
+- [ ] Bouton « supprimer » par ligne — la policy RLS `translations_delete_own` existe déjà, il manque l'UI
+- [ ] Bouton « tout supprimer », attendu dès lors qu'on annonce un historique supprimable
+- [ ] Vérifier après rechargement **et** après reconnexion
+
+*Alternative si on ne veut pas le construire maintenant : arrêter d'écrire dans
+`translations`, et remettre la promesse d'origine du footer. Ne pas stocker
+« pour plus tard ».*
+
+---
+
+### 2. Mettre en ligne — en fermant d'abord la faille de coût
+
+**Le produit ne vaut rien tant que personne ne peut l'utiliser.** Mais en
+l'état, une mise en ligne coûterait cher.
+
+> ⚠️ **Faille identifiée** : le quota protège **par compte**, mais la création
+> de compte est illimitée et gratuite. La confirmation par email étant
+> désactivée, une seule personne peut créer 1 000 comptes avec des adresses
+> qu'elle ne possède pas — soit **5 000 appels OpenAI gratuits**. Le quota par
+> compte ne sert à rien tant que les comptes eux-mêmes sont gratuits et infinis.
+
+À faire **avant** le déploiement :
+
+- [ ] Réactiver la confirmation par email dans Supabase (*Authentication → Providers → Email → Confirm email*)
+- [ ] Brancher un SMTP tiers (Resend, Postmark) — le plafond de 3 emails/heure du plan gratuit ne tiendra pas
+- [ ] Implémenter `checkRateLimit()` dans [lib/rate-limit.ts](lib/rate-limit.ts) — l'abstraction et son appel dans la route existent déjà, le corps renvoie toujours « autorisé »
+- [ ] Rate limiting sur l'inscription elle-même, pas seulement sur `/api/translate`
+- [ ] Activer Google dans *Authentication → Providers* — le bouton existe mais renvoie une erreur
+
+Déploiement :
+
+- [ ] Importer le dépôt dans Vercel
+- [ ] Déclarer les 4 variables d'environnement (voir [.env.example](.env.example))
+- [ ] Vérifier que `OPENAI_API_KEY` n'est **pas** préfixée `NEXT_PUBLIC_`
+- [ ] Ajouter l'URL de production aux *Redirect URLs* Supabase, sinon le callback OAuth cassera en prod
+- [ ] Mettre un plafond de dépense sur le compte OpenAI
+- [ ] Tester le parcours complet sur l'URL de production
+
+---
+
+### 3. Brancher le paiement
+
+Les plans existent déjà en base : `plan_limits` contient `free` (5/jour),
+`basic` (39/jour) et `pro` (illimité). `consume_quota()` lit la limite depuis
+le plan de l'utilisateur. **Il ne manque que le paiement** — aucune refonte.
+
+- [ ] Stripe Checkout pour `basic` (2 €/mois) et `pro` (5 €/mois)
+- [ ] Webhook qui met à jour `profiles.plan` — via `service_role`, seul rôle qui contourne la RLS (volontairement, un utilisateur ne doit pas pouvoir se promouvoir)
+- [ ] Page de tarifs, et écran de bascule quand le quota est atteint
+- [ ] Gérer résiliation et échec de paiement → retour à `free`
+- [ ] Vérifier la signature du webhook — sans ça, n'importe qui peut s'offrir `pro`
+
+> Avant de construire ça : est-ce que des gens créent un compte ? Si la
+> conversion démo → compte est nulle, le paiement ne sauvera rien. Voir
+> « Mesurer » plus bas.
+
+---
+
+## Backlog
+
+### Sécurité et robustesse
+
+- [ ] Lancer le skill `security-review` sur l'ensemble du code avant la mise en ligne
+- [ ] Revoir `get_advisors` Supabase après tout changement de schéma
+- [ ] Décider si `.mcp.json` doit rester versionné (il expose le `project_ref` — sans danger, mais inutile aux collaborateurs)
+- [ ] Politique de confidentialité réelle, maintenant qu'on stocke du texte utilisateur
+- [ ] Page de suppression de compte (RGPD) — le `on delete cascade` est déjà en place côté base
+
+### Qualité
+
+- [ ] Tests E2E Playwright — le skill `e2e-testing-patterns` est installé mais aucun test n'existe. Parcours : démo → inscription → décodage → quota atteint
+- [ ] Audit `web-design-guidelines` sur l'interface finie
+- [ ] Test du mode `transform` aux 3 intensités avec un compte (vérifié une seule fois en `street`)
+- [ ] Vérifier le rendu sur un vrai téléphone — le responsive n'a été testé qu'en navigateur redimensionné
+- [ ] `prefers-reduced-motion` : écrit dans le CSS, jamais vérifié en conditions réelles
+
+### Produit
+
+- [ ] Les 8 termes du lexique de la landing sont écrits en dur dans [app/page.tsx](app/page.tsx). C'est du contenu éditorial, pas une sortie IA — acceptable, mais à ne pas laisser grossir : ça finirait par ressembler au dictionnaire que le produit n'est pas
+- [ ] Bouton « signaler une mauvaise traduction » — présent dans la maquette, retiré faute de backend
+- [ ] Partage d'une traduction (image ou lien)
+- [ ] Le compteur `5/5` devrait indiquer l'heure de remise à zéro
+- [ ] Mode sombre : les tokens existent dans [app/globals.css](app/globals.css), aucun sélecteur ne les active
+
+### Mesurer
+
+La question centrale du MVP (§2 de CLAUDE.md) : **le manque du mode démo
+convertit-il ?** Sans mesure, on avance à l'aveugle.
+
+- [ ] Compter : visites → essais démo → inscriptions → 2ᵉ traduction → retour le lendemain
+- [ ] Analytics sans cookie (Plausible, Vercel Analytics) — surtout **ne jamais** envoyer le contenu du textarea
+- [ ] Relancer `pnpm eval` après chaque modification du prompt
+
+### Plus tard
+
+OCR de screenshots · audio · extension navigateur · clavier mobile · API B2B ·
+glossaire éditorial · vote sur la qualité des traductions.
+
+---
+
+## Dette connue
+
+| Sujet | État |
+| --- | --- |
+| `checkRateLimit()` | Coquille vide — renvoie toujours « autorisé » |
+| Historique | Écrit en base, jamais relu par l'UI |
+| Confirmation email | Désactivée (dev) — dangereux en production |
+| Google OAuth | Code prêt, provider non activé |
+| Tests E2E | Aucun |
+| `consume_quota()` | Avertissement `security definer` de l'advisor — **intentionnel et documenté** dans la migration `0002`, ne pas « corriger » |
