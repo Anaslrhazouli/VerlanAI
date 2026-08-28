@@ -7,27 +7,30 @@ Voir le bandeau en tête de [CLAUDE.md](CLAUDE.md) pour l'état technique détai
 
 ## Les 3 prochaines étapes
 
-### 1. Finir l'historique — ou le retirer
+### ~~1. Finir l'historique~~ — FAIT (2026-08-28)
 
-**Le seul endroit où le produit prend sans rendre.**
+- [x] L'historique est relu en base dans [app/app/page.tsx](app/app/page.tsx) (20 dernières)
+- [x] Suppression par ligne et « tout supprimer » avec confirmation
+- [x] Vérifié après rechargement : historique et votes persistent
 
-On enregistre les phrases privées des utilisateurs en base. Pour l'autoriser,
-on a réécrit la promesse de confidentialité du footer et le §15 du spec. Mais
-l'UI ne relit jamais ces lignes : au rechargement, l'historique est vide.
+### ~~1 bis. Vote de qualité~~ — FAIT (2026-08-28)
 
-Aujourd'hui on a donc **le coût en confidentialité sans le bénéfice**. C'est à
-finir ou à assumer autrement — pas à laisser en l'état.
+Pouce haut / bas sous chaque traduction et dans l'historique, stockés en base
+(`translations.vote`, `voted_at`). Re-cliquer annule le vote.
 
-- [ ] Lire les 10 dernières `translations` dans [app/app/page.tsx](app/app/page.tsx) (Server Component) et les passer en `initialHistory` au `Translator`
-- [ ] Bouton « supprimer » par ligne — la policy RLS `translations_delete_own` existe déjà, il manque l'UI
-- [ ] Bouton « tout supprimer », attendu dès lors qu'on annonce un historique supprimable
-- [ ] Vérifier après rechargement **et** après reconnexion
+Statistiques disponibles par requête SQL, par exemple :
 
-*Alternative si on ne veut pas le construire maintenant : arrêter d'écrire dans
-`translations`, et remettre la promesse d'origine du footer. Ne pas stocker
-« pour plus tard ».*
+```sql
+select mode,
+       count(*) filter (where vote = 1)  as utiles,
+       count(*) filter (where vote = -1) as mauvaises,
+       round(100.0 * count(*) filter (where vote = 1)
+             / nullif(count(vote), 0), 1) as pct_utile
+from public.translations group by mode;
+```
 
----
+- [ ] Écran d'administration pour lire ces statistiques sans passer par SQL
+- [ ] Croiser les votes négatifs avec le prompt : un pic après modification = régression
 
 ### 2. Mettre en ligne — en fermant d'abord la faille de coût
 
@@ -124,8 +127,9 @@ glossaire éditorial · vote sur la qualité des traductions.
 | Sujet | État |
 | --- | --- |
 | `checkRateLimit()` | Coquille vide — renvoie toujours « autorisé » |
-| Historique | Écrit en base, jamais relu par l'UI |
+| ~~Historique~~ | ~~Écrit en base, jamais relu~~ — résolu 2026-08-28 |
 | Confirmation email | Désactivée (dev) — dangereux en production |
 | Google OAuth | Code prêt, provider non activé |
 | Tests E2E | Aucun |
 | `consume_quota()` | Avertissement `security definer` de l'advisor — **intentionnel et documenté** dans la migration `0002`, ne pas « corriger » |
+| GRANT par défaut | Supabase donne **tous** les privilèges à `authenticated` sur toute nouvelle table de `public`. Un `grant update (colonnes)` n'y change rien : il faut **révoquer** d'abord (migration `0004`). À refaire pour chaque table ajoutée |

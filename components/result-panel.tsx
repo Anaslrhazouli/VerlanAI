@@ -1,4 +1,5 @@
 import { CopyButton } from "@/components/copy-button";
+import { VoteButtons } from "@/components/vote-buttons";
 import { RegisterBadges } from "@/components/register-badges";
 import { TermCard } from "@/components/term-card";
 import type { TranslationResult } from "@/lib/schemas/translate";
@@ -54,12 +55,15 @@ export function ResultPanel({
   compact = false,
   busy = false,
   onRerun,
+  translationId = null,
 }: {
   data: TranslationResult;
   sourceText: string;
   compact?: boolean;
   busy?: boolean;
   onRerun?: () => void;
+  /** Absent en mode démo et si l'écriture en base a échoué : pas de vote. */
+  translationId?: string | null;
 }) {
   const segments = buildSegments(sourceText, data);
 
@@ -110,6 +114,12 @@ export function ResultPanel({
         </p>
         {data.contextNote ? (
           <p className="text-[15px] leading-normal text-muted">{data.contextNote}</p>
+        ) : null}
+
+        {translationId ? (
+          <div className="mt-1 flex justify-end">
+            <VoteButtons translationId={translationId} />
+          </div>
         ) : null}
       </div>
 

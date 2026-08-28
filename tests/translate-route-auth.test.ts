@@ -17,7 +17,11 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: getUserMock },
     rpc: rpcMock,
-    from: () => ({ insert: insertMock }),
+    from: () => ({
+      insert: (row: unknown) => ({
+        select: () => ({ single: () => insertMock(row) }),
+      }),
+    }),
   }),
 }));
 
@@ -69,7 +73,7 @@ beforeEach(() => {
   getUserMock.mockReset();
   rpcMock.mockReset();
   insertMock.mockReset();
-  insertMock.mockResolvedValue({ error: null });
+  insertMock.mockResolvedValue({ data: { id: "trad-1" }, error: null });
 });
 
 describe("POST /api/translate — le compte est exige cote serveur", () => {
@@ -153,11 +157,37 @@ describe("POST /api/translate — historique", () => {
     });
   });
 
+  it("renvoie l'id de la traduction, sans lequel on ne peut pas voter dessus", async () => {
+    signedIn();
+    quotaAllows();
+    modelReplies();
+
+    const response = await POST(postRequest(DECODE));
+    const body = await response.json();
+
+    expect(body.translationId).toBe("trad-1");
+  });
+
+  it("si l'historique echoue, la reponse reste 200 mais sans translationId", async () => {
+    signedIn();
+    quotaAllows();
+    modelReplies();
+    insertMock.mockResolvedValue({ data: null, error: { message: "db down" } });
+
+    const response = await POST(postRequest(DECODE));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.result).toBe(modelOutput.result);
+    // Pas d'id => l'UI doit masquer les boutons de vote plutot qu'echouer.
+    expect(body.translationId).toBeNull();
+  });
+
   it("une panne d'ecriture de l'historique ne prive pas l'utilisateur de sa reponse", async () => {
     signedIn();
     quotaAllows();
     modelReplies();
-    insertMock.mockResolvedValue({ error: { message: "db down" } });
+    insertMock.mockResolvedValue({ data: null, error: { message: "db down" } });
 
     const response = await POST(postRequest(DECODE));
 

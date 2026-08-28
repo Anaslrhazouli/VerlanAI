@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LogoLockup } from "@/components/logo";
-import { Translator } from "@/components/translator";
+import { Translator, type HistoryEntry } from "@/components/translator";
 import { UserMenu } from "@/components/user-menu";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,11 +23,35 @@ export default async function AppPage() {
   } = await supabase.auth.getUser();
 
   let usage: { used: number; quota: number | null } | null = null;
+  let history: HistoryEntry[] = [];
 
   if (user) {
-    const { data } = await supabase.rpc("quota_status");
-    const row = Array.isArray(data) ? data[0] : data;
+    const [quotaResult, historyResult] = await Promise.all([
+      supabase.rpc("quota_status"),
+      supabase
+        .from("translations")
+        .select("id, input_text, result, vote, created_at")
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ]);
+
+    const row = Array.isArray(quotaResult.data)
+      ? quotaResult.data[0]
+      : quotaResult.data;
     usage = { used: row?.used ?? 0, quota: row?.quota ?? null };
+
+    const heure = new Intl.DateTimeFormat("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    history = (historyResult.data ?? []).map((entry) => ({
+      id: entry.id as string,
+      input: entry.input_text as string,
+      output: ((entry.result as { result?: string } | null)?.result ?? "") as string,
+      at: heure.format(new Date(entry.created_at as string)),
+      vote: (entry.vote as 1 | -1 | null) ?? null,
+    }));
   }
 
   return (
@@ -72,6 +96,7 @@ export default async function AppPage() {
             variant="app"
             isAuthenticated={Boolean(user)}
             initialUsage={usage}
+            initialHistory={history}
           />
         </div>
       </main>

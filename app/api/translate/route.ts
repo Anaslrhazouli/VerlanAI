@@ -134,15 +134,24 @@ export async function POST(request: Request) {
     /* --- 5. Historique : best-effort. Le quota est déjà consommé, donc un
            échec d'écriture ne doit jamais priver l'utilisateur du résultat
            qu'il vient de payer. ------------------------------------------ */
+    // `translationId` sert a voter sur la traduction. S'il manque, l'UI masque
+    // les boutons de vote — elle n'echoue pas.
+    let translationId: string | null = null;
+
     try {
-      const { error: insertError } = await supabase.from("translations").insert({
-        user_id: user.id,
-        mode: payload.mode,
-        locale_hint: payload.localeHint,
-        intensity: payload.mode === "transform" ? payload.intensity : null,
-        input_text: payload.text,
-        result: validated.data,
-      });
+      const { data: inserted, error: insertError } = await supabase
+        .from("translations")
+        .insert({
+          user_id: user.id,
+          mode: payload.mode,
+          locale_hint: payload.localeHint,
+          intensity: payload.mode === "transform" ? payload.intensity : null,
+          input_text: payload.text,
+          result: validated.data,
+        })
+        .select("id")
+        .single();
+
       if (insertError) {
         console.warn(
           JSON.stringify({
@@ -151,6 +160,8 @@ export async function POST(request: Request) {
             code: insertError.message,
           }),
         );
+      } else {
+        translationId = inserted?.id ?? null;
       }
     } catch {
       // Idem : on n'échoue jamais la requête pour l'historique.
@@ -159,6 +170,7 @@ export async function POST(request: Request) {
     logRequest({ ...meta, ...done(200, usage) });
     return NextResponse.json({
       ...validated.data,
+      translationId,
       usage: { used: quota.used, quota: quota.quota },
     });
   } catch {

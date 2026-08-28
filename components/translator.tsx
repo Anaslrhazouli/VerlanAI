@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 
+import { HistoryList } from "@/components/history-list";
 import { ModeSwitch } from "@/components/mode-switch";
 import { ResultPanel } from "@/components/result-panel";
 import { MAX_INPUT_CHARS } from "@/lib/constants";
@@ -57,7 +58,13 @@ const ERRORS = {
 
 const TIMEOUT_MS = 60_000;
 
-type HistoryEntry = { input: string; output: string; at: string };
+export type HistoryEntry = {
+  id: string | null;
+  input: string;
+  output: string;
+  at: string;
+  vote?: 1 | -1 | null;
+};
 
 function Chip({
   active,
@@ -91,11 +98,14 @@ export function Translator({
   variant,
   isAuthenticated = false,
   initialUsage = null,
+  initialHistory = [],
 }: {
   variant: "landing" | "app";
   /** Faux => mode démo local par patterns, aucun appel réseau ni IA. */
   isAuthenticated?: boolean;
   initialUsage?: { used: number; quota: number | null } | null;
+  /** Historique lu en base pour un compte connecté ; vide en mode démo. */
+  initialHistory?: HistoryEntry[];
 }) {
   const isApp = variant === "app";
   const textareaId = useId();
@@ -109,9 +119,10 @@ export function Translator({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TranslationResult | null>(null);
   const [analysedText, setAnalysedText] = useState("");
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [history, setHistory] = useState<HistoryEntry[]>(initialHistory);
   const [usage, setUsage] = useState(initialUsage);
   const [quotaReached, setQuotaReached] = useState(false);
+  const [translationId, setTranslationId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const decode = mode === "decode";
@@ -126,10 +137,11 @@ export function Translator({
     setError(null);
   }
 
-  function remember(input: string, output: string) {
+  function remember(input: string, output: string, id: string | null = null) {
     setHistory((entries) =>
       [
         {
+          id,
           input,
           output,
           at: new Intl.DateTimeFormat("fr-FR", {
@@ -157,6 +169,8 @@ export function Translator({
       const demo = translateWithPatterns(payload);
       setResult(demo);
       setAnalysedText(text);
+      // Aucun id : le mode démo n'écrit rien en base, donc rien à noter.
+      setTranslationId(null);
       remember(text, demo.result);
       return;
     }
@@ -196,12 +210,14 @@ export function Translator({
       }
 
       const data = (await response.json()) as TranslationResult & {
+        translationId?: string | null;
         usage?: { used: number; quota: number | null };
       };
       setResult(data);
       setAnalysedText(text);
+      setTranslationId(data.translationId ?? null);
       if (data.usage) setUsage(data.usage);
-      remember(text, data.result);
+      remember(text, data.result, data.translationId ?? null);
       // Le compteur de l'en-tete est rendu cote serveur : sans ce refresh il
       // resterait fige sur la valeur du chargement de page.
       router.refresh();
@@ -342,6 +358,7 @@ export function Translator({
           compact={!isApp}
           busy={loading}
           onRerun={isApp ? () => void submit() : undefined}
+          translationId={translationId}
         />
       ) : null}
     </div>
@@ -460,27 +477,7 @@ export function Translator({
         </div>
       </div>
 
-      {history.length > 0 ? (
-        <div className="grid gap-3 border-t border-line pt-7">
-          <div className="font-mono text-[11px] tracking-[0.12em] text-muted">
-            HISTORIQUE — CETTE SESSION
-          </div>
-          <ul className="grid gap-px bg-line">
-            {history.map((entry, index) => (
-              <li
-                key={`${entry.at}-${index}`}
-                className="grid gap-1.5 bg-paper py-3.5 sm:grid-cols-[1fr_1fr_auto] sm:items-center sm:gap-4"
-              >
-                <span className="text-base">{entry.input}</span>
-                <span className="text-base text-muted">{entry.output}</span>
-                <span className="font-mono text-[10px] text-muted">
-                  {entry.at}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <HistoryList key={history.length} entries={history} />
     </div>
   );
 }
