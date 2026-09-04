@@ -16,6 +16,12 @@ next-env.d.ts
 # claude code
 .claude/settings.local.json
 
+# Codex — configuration locale, artefacts et instructions générées
+.codex/
+.agents/
+AGENTS.md
+CLAUDE.md
+.agents
 # agent skills — code tiers (5,8 Mo, 344 fichiers), sous licences variees.
 # Reinstallables a l'identique : `npx skills add` lit skills-lock.json,
 # qui est versionne avec les hash de chaque skill.

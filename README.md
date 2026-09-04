@@ -47,6 +47,8 @@ L'application tourne sur [http://localhost:3000](http://localhost:3000) — land
 | `OPENAI_MODEL` | Modèle utilisé (défaut : `gpt-5.6-terra`). |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL du projet Supabase. Publique par conception. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé anonyme Supabase. **Publique par conception** — la sécurité repose sur la Row Level Security, pas sur le secret de la clé. Sans rapport avec `OPENAI_API_KEY`, qui reste strictement serveur. |
+| `UPSTASH_REDIS_REST_URL` | Endpoint HTTPS Redis pour les compteurs partagés. Obligatoire sur Vercel ; facultatif en développement. |
+| `UPSTASH_REDIS_REST_TOKEN` | Token Redis en écriture. Serveur uniquement. Ne jamais utiliser le préfixe `NEXT_PUBLIC_`. |
 
 ### Changer de modèle OpenAI
 
@@ -74,7 +76,7 @@ pnpm eval        # evals linguistiques (VRAIE API — ~12 appels payants, hors C
 
 Deux suites, volontairement séparées :
 
-- **`pnpm test`** — validation Zod, `buildUserInput`, contrat complet de `/api/translate` (200 / 400 / 502) avec OpenAI mocké. Aucune clé requise, aucun coût.
+- **`pnpm test`** — validation Zod, `buildUserInput`, contrat de `/api/translate` (200 / 400 / 401 / 429 / 502 / 503), limitation des requêtes et parcours de confirmation email. OpenAI, Supabase et le transport Redis sont simulés ; aucune clé requise, aucun coût.
 - **`pnpm eval`** — les 12 fixtures linguistiques du cahier des charges (verlan, mélange fr-darija, Arabizi, ambiguïté, 3 intensités…) contre la vraie API, avec des assertions sémantiques souples. À lancer quand le prompt ou le modèle change.
 
 ## Build
@@ -89,9 +91,12 @@ pnpm build && pnpm start
 2. Déclarer `OPENAI_API_KEY` et `OPENAI_MODEL` dans *Project Settings → Environment Variables*.
 3. Déclarer aussi `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 4. Appliquer les migrations `supabase/migrations/` sur le projet Supabase.
-5. Déployer.
+5. Configurer `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN`.
+6. Suivre [la configuration de production](docs/production.md) pour les emails et Google, puis déployer.
 
-Avant un déploiement public : brancher un rate limiter dans [lib/rate-limit.ts](lib/rate-limit.ts) (Vercel Firewall, Upstash Ratelimit…) — l'abstraction `checkRateLimit(identifier)` est déjà en place et la route la consulte.
+Le limiteur est branché : 20 tentatives de traduction par minute et 100 par fenêtre de 24 heures par adresse, plus 5 inscriptions/renvois d'email par heure. Il s'ajoute au quota par compte. Redis exécute les compteurs atomiquement, sans nouvelle dépendance npm. Les adresses sont pseudonymisées par HMAC avant leur envoi à Redis ; les clés expirent au plus tard après 24 heures. Les utilisateurs qui partagent une connexion partagent aussi ces limites.
+
+Sur Vercel, seul l'en-tête d'adresse fourni par la plateforme est accepté ; les IPv6 sont regroupées par préfixe /64. Si Redis ou l'adresse de confiance manque en production, les opérations protégées échouent temporairement avant tout débit du quota. `pnpm dev` fonctionne sans Redis, avec des compteurs en mémoire qui repartent au redémarrage. `pnpm start` utilise les exigences de production ; un autre hébergeur demanderait un adaptateur d'adresse de confiance.
 
 ## Architecture
 
@@ -141,6 +146,7 @@ Avec un compte
   Browser → POST /api/translate
           → validation Zod                    (400 si invalide)
           → session Supabase                  (401 si absente)
+          → limitation par adresse            (429 RATE_LIMITED / 503 si indisponible)
           → consume_quota()                   (429 si le quota est atteint)
           → OpenAI Responses API              (JSON Schema strict, store:false)
           → revalidation Zod de la sortie     (502 si invalide)

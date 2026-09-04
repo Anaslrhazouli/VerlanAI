@@ -8,6 +8,7 @@ import { ModeSwitch } from "@/components/mode-switch";
 import { ResultPanel } from "@/components/result-panel";
 import { MAX_INPUT_CHARS } from "@/lib/constants";
 import { translateWithPatterns } from "@/lib/patterns/engine";
+import { formatRetryDelay } from "@/lib/retry-delay";
 import type {
   Intensity,
   LocaleHint,
@@ -117,6 +118,7 @@ export function Translator({
   const [intensity, setIntensity] = useState<Intensity>("argot");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [result, setResult] = useState<TranslationResult | null>(null);
   const [analysedText, setAnalysedText] = useState("");
   const [history, setHistory] = useState<HistoryEntry[]>(initialHistory);
@@ -135,6 +137,7 @@ export function Translator({
     setMode(next);
     setResult(null);
     setError(null);
+    setNotice(null);
   }
 
   function remember(input: string, output: string, id: string | null = null) {
@@ -158,6 +161,7 @@ export function Translator({
     if (!canSubmit) return;
 
     setError(null);
+    setNotice(null);
 
     const payload = decode
       ? { mode, text, localeHint }
@@ -199,9 +203,17 @@ export function Translator({
       }
       if (response.status === 429) {
         const body = await response.json().catch(() => null);
-        setQuotaReached(true);
-        if (body?.used != null) setUsage({ used: body.used, quota: body.quota });
-        router.refresh();
+        if (body?.error === "QUOTA_EXCEEDED") {
+          setQuotaReached(true);
+          if (body?.used != null) setUsage({ used: body.used, quota: body.quota });
+          router.refresh();
+        } else {
+          setNotice(`Trop de demandes depuis ta connexion. Réessaie dans ${formatRetryDelay(Number(response.headers.get("Retry-After")))}. Ton quota n'a pas été débité.`);
+        }
+        return;
+      }
+      if (response.status === 503) {
+        setNotice("Le service est temporairement indisponible. Réessaie dans une minute. Ton quota n'a pas été débité.");
         return;
       }
       if (!response.ok) {
@@ -304,6 +316,11 @@ export function Translator({
           className="border border-error px-4 py-3 text-[15px] text-error"
         >
           {error}
+        </p>
+      ) : null}
+      {notice ? (
+        <p role="status" className="border border-line bg-surface px-4 py-3 text-[15px] text-body">
+          {notice}
         </p>
       ) : null}
     </div>

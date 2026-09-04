@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { createMock, getUserMock, rpcMock, insertMock } = vi.hoisted(() => ({
   createMock: vi.fn(),
@@ -76,6 +76,50 @@ beforeEach(() => {
   insertMock.mockResolvedValue({ data: { id: "trad-1" }, error: null });
 });
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("POST /api/translate — protection contre les abus", () => {
+  it("renvoie 503 sans débiter le quota si le service de protection tombe en panne", async () => {
+    signedIn();
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.example.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test-secret");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network down")));
+    const request = postRequest(DECODE);
+    request.headers.set("x-vercel-forwarded-for", "192.0.2.11");
+    const response = await POST(request);
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("60");
+    await expect(response.json()).resolves.toEqual({ error: "TEMPORARILY_UNAVAILABLE", retryAfterSeconds: 60 });
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it("bloque avant de consommer le quota, avec un délai distinct du quota journalier", async () => {
+    signedIn();
+    quotaAllows();
+    modelReplies();
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.example.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test-secret");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ result: 42 })));
+    const request = postRequest(DECODE);
+    request.headers.set("x-vercel-forwarded-for", "192.0.2.10");
+
+    const response = await POST(request);
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("42");
+    await expect(response.json()).resolves.toEqual({ error: "RATE_LIMITED", retryAfterSeconds: 42 });
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(insertMock).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /api/translate — le compte est exige cote serveur", () => {
   it("401 AUTH_REQUIRED sans session, sans jamais appeler OpenAI", async () => {
     anonymous();
@@ -95,6 +139,7 @@ describe("POST /api/translate — le compte est exige cote serveur", () => {
 
     expect(response.status).toBe(400);
     expect(createMock).not.toHaveBeenCalled();
+    expect(getUserMock).not.toHaveBeenCalled();
   });
 });
 

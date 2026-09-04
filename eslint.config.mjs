@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Agent Skills installes : code tiers, hors perimetre du lint applicatif.
     ".claude/**",
+    ".codex/**",
+    ".agents/**",
     "node_modules/**",
   ]),
 ]);

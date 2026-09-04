@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getModel, requestTranslation } from "@/lib/openai";
+import { checkRateLimit, getRateLimitIdentifier } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import {
   translateRequestSchema,
@@ -92,6 +93,19 @@ export async function POST(request: Request) {
   if (!user) {
     logRequest({ ...meta, ...done(401) });
     return fail("AUTH_REQUIRED", 401);
+  }
+
+  const rateLimit = await checkRateLimit(getRateLimitIdentifier(request.headers));
+  if (!rateLimit.allowed) {
+    const status = rateLimit.reason === "limited" ? 429 : 503;
+    logRequest({ ...meta, ...done(status) });
+    return NextResponse.json(
+      {
+        error: rateLimit.reason === "limited" ? "RATE_LIMITED" : "TEMPORARILY_UNAVAILABLE",
+        retryAfterSeconds: rateLimit.retryAfterSeconds,
+      },
+      { status, headers: { "Retry-After": String(rateLimit.retryAfterSeconds), "Cache-Control": "no-store" } },
+    );
   }
 
   /* --- 3. Quota : incrément et vérification atomiques côté Postgres.

@@ -9,6 +9,7 @@ import {
   signIn,
   signInWithGoogle,
   signUp,
+  resendConfirmation,
   type AuthState,
 } from "@/app/auth/actions";
 
@@ -41,9 +42,30 @@ function GoogleButton() {
   );
 }
 
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+function ResendConfirmationForm({ email = "" }: { email?: string }) {
+  const [state, action] = useActionState(resendConfirmation, INITIAL);
+  return (
+    <form action={action} className="grid gap-3 border-t border-line pt-5">
+      <label htmlFor="confirmation-email" className="text-[14px] text-body">
+        Tu n&rsquo;as pas reçu ton lien de confirmation ?
+      </label>
+      <input
+        id="confirmation-email" name="email" type="email" required
+        autoComplete="email" defaultValue={email}
+        className="min-h-11 w-full border border-ink bg-surface px-4 py-3 text-[17px] text-ink"
+      />
+      <SubmitButton label="RENVOYER LE LIEN" pending="ENVOI…" />
+      <div aria-live="polite">
+        {state.error ? <p role="alert" className="text-[14px] text-error">{state.error}</p> : null}
+        {state.notice ? <p className="text-[14px] text-body">{state.notice}</p> : null}
+      </div>
+    </form>
+  );
+}
+
+export function AuthForm({ mode, initialError }: { mode: "login" | "signup"; initialError?: string }) {
   const isLogin = mode === "login";
-  const [state, action] = useActionState(isLogin ? signIn : signUp, INITIAL);
+  const [state, action] = useActionState(isLogin ? signIn : signUp, { ...INITIAL, error: initialError ?? null });
 
   return (
     <div className="mx-auto grid w-full max-w-[420px] gap-8">
@@ -134,6 +156,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           pending={isLogin ? "CONNEXION…" : "CRÉATION…"}
         />
       </form>
+
+      {isLogin || state.confirmationEmail ? (
+        <details open={Boolean(state.confirmationEmail)}>
+          <summary className="min-h-11 cursor-pointer py-3 text-[14px] text-ink">
+            Renvoyer mon lien de confirmation
+          </summary>
+          <ResendConfirmationForm key={state.confirmationEmail ?? "retry"} email={state.confirmationEmail} />
+        </details>
+      ) : null}
 
       <p className="text-[15px] text-muted">
         {isLogin ? "Pas encore de compte ? " : "Déjà un compte ? "}

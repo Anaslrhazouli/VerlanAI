@@ -46,15 +46,18 @@ l'état, une mise en ligne coûterait cher.
 À faire **avant** le déploiement :
 
 - [ ] Réactiver la confirmation par email dans Supabase (*Authentication → Providers → Email → Confirm email*)
-- [ ] Brancher un SMTP tiers (Resend, Postmark) — le plafond de 3 emails/heure du plan gratuit ne tiendra pas
-- [ ] Implémenter `checkRateLimit()` dans [lib/rate-limit.ts](lib/rate-limit.ts) — l'abstraction et son appel dans la route existent déjà, le corps renvoie toujours « autorisé »
-- [ ] Rate limiting sur l'inscription elle-même, pas seulement sur `/api/translate`
+- [ ] Brancher un SMTP tiers — le service par défaut est restreint et inadapté à la production ; voir [la configuration](docs/production.md)
+- [x] Implémenter et brancher `checkRateLimit()` — 20/minute et 100/24 h par adresse, Redis partagé en production, mémoire locale en développement (2026-09-04)
+- [x] Rate limiting sur l'inscription et le renvoi de confirmation — 5/heure par adresse ; ne protège pas les appels directs à Supabase Auth
+- [x] Renvoi du lien, confirmation sur un autre appareil, affichage des erreurs de callback (2026-09-04)
+- [ ] Renseigner les deux variables Upstash et vérifier le stockage partagé réel
+- [ ] Protéger aussi les endpoints publics Supabase Auth (confirmation, limites natives et protection antibot adaptée)
 - [ ] Activer Google dans *Authentication → Providers* — le bouton existe mais renvoie une erreur
 
 Déploiement :
 
 - [ ] Importer le dépôt dans Vercel
-- [ ] Déclarer les 4 variables d'environnement (voir [.env.example](.env.example))
+- [ ] Déclarer les variables d'environnement, dont les deux variables Redis (voir [.env.example](.env.example))
 - [ ] Vérifier que `OPENAI_API_KEY` n'est **pas** préfixée `NEXT_PUBLIC_`
 - [ ] Ajouter l'URL de production aux *Redirect URLs* Supabase, sinon le callback OAuth cassera en prod
 - [ ] Mettre un plafond de dépense sur le compte OpenAI
@@ -126,7 +129,7 @@ glossaire éditorial · vote sur la qualité des traductions.
 
 | Sujet | État |
 | --- | --- |
-| `checkRateLimit()` | Coquille vide — renvoie toujours « autorisé » |
+| `checkRateLimit()` | Implémenté et testé ; activation Redis réelle en attente de configuration |
 | ~~Historique~~ | ~~Écrit en base, jamais relu~~ — résolu 2026-08-28 |
 | Confirmation email | Désactivée (dev) — dangereux en production |
 | Google OAuth | Code prêt, provider non activé |

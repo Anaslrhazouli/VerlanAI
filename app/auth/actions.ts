@@ -3,10 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit, getRateLimitIdentifier } from "@/lib/rate-limit";
+import { formatRetryDelay } from "@/lib/retry-delay";
 
-export type AuthState = { error: string | null; notice?: string | null };
+export type AuthState = { error: string | null; notice?: string | null; confirmationEmail?: string };
 
 const MESSAGES = {
   invalid: "Email ou mot de passe incorrect.",
@@ -21,6 +24,14 @@ function readCredentials(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   return { email, password };
+}
+
+async function signupRateLimitError(requestHeaders: Pick<Headers, "get">): Promise<string | null> {
+  const rateLimit = await checkRateLimit(getRateLimitIdentifier(requestHeaders), "signup");
+  if (rateLimit.allowed) return null;
+  return rateLimit.reason === "limited"
+    ? `Trop de tentatives. Réessaie dans ${formatRetryDelay(rateLimit.retryAfterSeconds)}.`
+    : "Les inscriptions sont temporairement indisponibles. Réessaie dans une minute.";
 }
 
 export async function signIn(
@@ -49,9 +60,12 @@ export async function signUp(
   if (!email || !password) return { error: MESSAGES.missing };
   if (password.length < 8) return { error: MESSAGES.short };
 
-  const supabase = await createClient();
-  const origin = (await headers()).get("origin") ?? "";
+  const requestHeaders = await headers();
+  const rateLimitError = await signupRateLimitError(requestHeaders);
+  if (rateLimitError) return { error: rateLimitError };
 
+  const supabase = await createClient();
+  const origin = requestHeaders.get("origin") ?? "";
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -68,14 +82,56 @@ export async function signUp(
 
   // Confirmation par email activée : pas de session immédiate.
   if (data.user && data.session === null) {
-    return { error: null, notice: MESSAGES.confirm };
+    return { error: null, notice: MESSAGES.confirm, confirmationEmail: email };
   }
 
   revalidatePath("/", "layout");
   redirect("/app");
 }
 
+export async function resendConfirmation(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!z.email().max(254).safeParse(email).success) return { error: "Vérifie ton adresse email." };
+  const requestHeaders = await headers();
+  const rateLimitError = await signupRateLimitError(requestHeaders);
+  if (rateLimitError) return { error: rateLimitError };
+
+  const supabase = await createClient();
+  const origin = requestHeaders.get("origin") ?? "";
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${origin}/auth/callback` },
+  });
+  if (error) return { error: "Impossible de renvoyer le lien pour le moment. Réessaie plus tard." };
+  return {
+    error: null,
+    notice: "Si ce compte attend une confirmation, un nouveau lien vient d'être envoyé. Pense à vérifier tes spams.",
+  };
+}
+
 export async function signInWithGoogle() {
+  // signInWithOAuth construit une URL même si le provider n'est pas activé.
+  // Vérifier sa disponibilité évite d'envoyer l'utilisateur sur une erreur JSON.
+  let enabled = false;
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
+      cache: "no-store",
+      signal: AbortSignal.timeout(3_000),
+    });
+    if (response.ok) {
+      const settings = await response.json();
+      enabled = settings?.external?.google === true;
+    }
+  } catch {
+    // Message générique ; aucune information de configuration dans les logs.
+  }
+  if (!enabled) redirect("/login?error=oauth");
+
   const supabase = await createClient();
   const origin = (await headers()).get("origin") ?? "";
 
