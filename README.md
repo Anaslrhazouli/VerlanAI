@@ -72,11 +72,24 @@ pnpm test        # tests unitaires (OpenAI mocké — rapide, gratuit, détermin
 pnpm eval        # evals linguistiques (VRAIE API — ~12 appels payants, hors CI)
 ```
 
+## Partager une traduction
+
+Après un décodage ou une transformation, **Partager** ouvre l'aperçu d'une carte
+PNG avec la phrase analysée, le résultat et le logo Verlan.ai. Le format habituel
+est 1080 × 1920 (9:16) ; les textes longs produisent une carte plus haute pour
+rester complets. Les résultats du dictionnaire portent la mention **DÉMO · SANS IA**.
+
+Le fichier est généré dans le navigateur, sans nouvel appel IA, stockage public,
+ni texte dans une URL. **Choisir une application** utilise le menu natif quand
+le navigateur accepte le partage de fichiers ; les destinations dépendent des
+apps installées. Le bouton **Télécharger l'image** reste disponible.
+Le partage natif demande un contexte sécurisé (HTTPS, ou localhost pour le développement).
+
 ## Tests
 
 Deux suites, volontairement séparées :
 
-- **`pnpm test`** — validation Zod, `buildUserInput`, contrat de `/api/translate` (200 / 400 / 401 / 429 / 502 / 503), limitation des requêtes et parcours de confirmation email. OpenAI, Supabase et le transport Redis sont simulés ; aucune clé requise, aucun coût.
+- **`pnpm test`** — validation Zod, `buildUserInput`, contrat de `/api/translate` (200 / 400 / 401 / 429 / 502 / 503), limitation des requêtes, confirmation email, mise en page des cartes et partage natif. OpenAI, Supabase et le transport Redis sont simulés ; aucune clé requise, aucun coût.
 - **`pnpm eval`** — les 12 fixtures linguistiques du cahier des charges (verlan, mélange fr-darija, Arabizi, ambiguïté, 3 intensités…) contre la vraie API, avec des assertions sémantiques souples. À lancer quand le prompt ou le modèle change.
 
 ## Build
@@ -115,11 +128,16 @@ components/
   term-card.tsx            # ligne de terme expliqué
   register-badges.tsx      # badges linguistiques neutres
   copy-button.tsx          # Copier → Copié ✓
+  share-button.tsx         # Partager → aperçu de la carte
+  share-dialog.tsx         # dialogue accessible, partage natif et téléchargement
   logo.tsx                 # « Le Retourné » + wordmark
   permutation-cycle.tsx    # dispositif MERCI ↓ CIMER
 
 lib/
   constants.ts             # MAX_INPUT_CHARS (source unique)
+  share-card.ts            # rendu Canvas → fichier PNG, chargé à la demande
+  share-card-layout.ts     # mise en page, retours à la ligne et textes longs
+  share-image.ts           # capacité de partage et gestion de l'annulation
   patterns/                # dictionnaire local du mode démo (sans IA)
   supabase/                # clients navigateur et serveur (@supabase/ssr)
   openai.ts                # client Responses API (store:false, effort low)
@@ -161,4 +179,5 @@ Avec un compte
 - **Avec un compte** : les traductions sont enregistrées dans un historique privé, isolé par Row Level Security et supprimable par l'utilisateur.
 - Les logs serveur ne contiennent **jamais** le texte utilisateur — uniquement `request_id`, mode, longueur, latence, statut, usage tokens.
 - Aucun contenu utilisateur dans les URLs.
+- Le partage crée une image locale ; seul le choix explicite d'une application la transmet à cette application.
 - La clé API n'existe que côté serveur (`.env.local`, ignoré par git).
