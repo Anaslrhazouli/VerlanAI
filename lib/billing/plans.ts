@@ -2,19 +2,25 @@ export const PLANS = {
   free: {
     name: "Gratuit",
     cents: 0,
-    dailyLimit: 5,
+    quotaLimit: 2,
+    quotaPeriod: "lifetime",
+    history: false,
     description: "Pour découvrir les expressions qui t’échappent.",
   },
   basic: {
     name: "Basic",
     cents: 200,
-    dailyLimit: 39,
+    quotaLimit: 15,
+    quotaPeriod: "week",
+    history: true,
     description: "Pour comprendre tes messages au quotidien.",
   },
   pro: {
     name: "Pro",
     cents: 500,
-    dailyLimit: null,
+    quotaLimit: null,
+    quotaPeriod: "none",
+    history: true,
     description: "Pour explorer et reformuler plus souvent.",
   },
 } as const;

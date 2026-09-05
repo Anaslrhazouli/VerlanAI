@@ -25,8 +25,8 @@
 
 - Nom complet, photo, parcours de finalisation du compte et modification du profil.
 - Menu avec avatar, accès direct au profil, à l'abonnement et aux offres.
-- Page Tarifs, consommation journalière, date de fin de période, statut de paiement et portail client.
-- Lien vers les offres lorsque le quota est atteint ; rappel de la remise à zéro et de la conservation du compteur lors d'un changement de plan.
+- Page Tarifs, droits par offre, date de fin de période, statut de paiement et portail client.
+- Lien vers les offres lorsque le quota est atteint ; limites totale/hebdomadaire clairement expliquées.
 - Reprise après erreur d'upload, confirmation d'enregistrement, achats désactivés sans configuration et retour de paiement sans fausse activation.
 
 ## Les prochaines fonctionnalités les plus utiles

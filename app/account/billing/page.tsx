@@ -4,6 +4,12 @@ import { getAccount, readSubscription } from "@/lib/account";
 import { currentPlan, PLANS, SUBSCRIPTION_LABELS } from "@/lib/billing/plans";
 import { billingConfig } from "@/lib/billing/config";
 import { BillingButton } from "@/components/billing-button";
+import {
+  quotaCounterLabel,
+  quotaHeading,
+  quotaResetCopy,
+  type UsageStatus,
+} from "@/lib/quota";
 
 export const metadata: Metadata = { title: "Mon abonnement — Verlan.ai" };
 export default async function BillingPage({
@@ -18,7 +24,9 @@ export default async function BillingPage({
     searchParams,
   ]);
   const plan = currentPlan(subscription);
-  const usage = Array.isArray(quota.data) ? quota.data[0] : quota.data;
+  const usage = (Array.isArray(quota.data)
+    ? quota.data[0]
+    : quota.data) as UsageStatus | null;
   const date = subscription?.current_period_end
     ? new Intl.DateTimeFormat("fr-FR", {
         dateStyle: "long",
@@ -74,16 +82,15 @@ export default async function BillingPage({
         </div>
         <div>
           <p className="font-mono text-[11px] text-muted">
-            TRADUCTIONS DU JOUR
+            {usage ? quotaHeading(usage.period) : "TRADUCTIONS"}
           </p>
           <p className="mt-3 font-display text-4xl">
             {quota.error || !usage
               ? "INDISPONIBLE"
-              : `${usage.used} / ${usage.quota === null ? "∞" : usage.quota}`}
+              : quotaCounterLabel(usage)}
           </p>
           <p className="mt-3 text-sm text-muted">
-            Remise à zéro à minuit UTC. Changer d’offre ne remet pas le compteur
-            à zéro.
+            {usage ? quotaResetCopy(usage.period) : "État du quota indisponible."}
           </p>
         </div>
       </section>
@@ -103,7 +110,9 @@ export default async function BillingPage({
       <p className="mt-6 text-sm leading-relaxed text-muted">
         La gestion des moyens de paiement, des factures, des changements d’offre
         et de la résiliation se fait dans le portail sécurisé de facturation.
-        Ton historique reste disponible avec l’offre gratuite.
+        {PLANS[plan].history
+          ? " Ton historique privé est inclus dans ton offre."
+          : " L’historique est disponible avec Basic et Pro."}
       </p>
     </div>
   );

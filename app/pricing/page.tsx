@@ -53,8 +53,8 @@ export default async function PricingPage() {
         </p>
         {!enabled ? (
           <p className="mt-6 border-l-2 border-brand pl-4 text-sm">
-            Les offres payantes arrivent bientôt. Tu peux déjà utiliser les 5
-            traductions gratuites par jour.
+            Les offres payantes arrivent bientôt. Tu peux déjà essayer 2
+            traductions IA gratuites au total.
           </p>
         ) : null}
         <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -79,12 +79,18 @@ export default async function PricingPage() {
                 </p>
                 <ul className="my-7 grid gap-4 border-t border-current/20 pt-6 text-[15px]">
                   <li>
-                    {plan.dailyLimit === null
-                      ? "Traductions sans quota journalier de plan*"
-                      : `${plan.dailyLimit} traductions IA par jour`}
+                    {plan.quotaLimit === null
+                      ? "Traductions IA illimitées*"
+                      : plan.quotaPeriod === "week"
+                        ? `${plan.quotaLimit} traductions IA par semaine`
+                        : `${plan.quotaLimit} traductions IA au total`}
                   </li>
                   <li>Décode + Transforme, toutes les régions</li>
-                  <li>Explications et historique privé</li>
+                  <li>
+                    {plan.history
+                      ? "Explications et historique privé"
+                      : "Explications incluses · aucun historique"}
+                  </li>
                   <li>Cartes à partager</li>
                 </ul>
                 <div className="mt-auto">
@@ -125,8 +131,9 @@ export default async function PricingPage() {
         <p className="mt-5 max-w-3xl text-[13px] leading-relaxed text-muted">
           * Les protections contre les abus s’appliquent à toutes les offres :
           20 demandes par minute et 100 par fenêtre de 24 heures par connexion.
-          Les quotas gratuits et Basic sont remis à zéro à minuit UTC. Les
-          traductions inutilisées ne sont pas reportées.
+          Le quota gratuit est valable une seule fois. Le quota Basic repart
+          chaque lundi à 00:00 UTC ; les traductions inutilisées ne sont pas
+          reportées.
         </p>
         <div className="mt-12 grid gap-6 border-t border-line pt-8 sm:grid-cols-2">
           <div>
@@ -144,8 +151,8 @@ export default async function PricingPage() {
               Tes mots restent à toi.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Ton historique est privé et supprimable. Le mode démo utilise un
-              dictionnaire local, sans IA.
+              Avec Basic ou Pro, ton historique est privé et supprimable. Le
+              mode démo utilise un dictionnaire local, sans IA.
             </p>
           </div>
         </div>

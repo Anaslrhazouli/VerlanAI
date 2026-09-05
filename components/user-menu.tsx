@@ -2,17 +2,20 @@ import { signOut } from "@/app/auth/actions";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { avatarUrl, type Profile } from "@/lib/profile";
+import { quotaCounterLabel, type QuotaPeriod } from "@/lib/quota";
 
-/** Email, quota du jour et deconnexion dans l'entete de /app. */
+/** Email, quota courant et deconnexion dans l'entete de /app. */
 export function UserMenu({
   email,
   used,
   quota,
+  period,
   profile,
 }: {
   email: string;
   used?: number;
   quota?: number | null;
+  period?: QuotaPeriod;
   profile?: Profile | null;
 }) {
   return (
@@ -21,11 +24,13 @@ export function UserMenu({
         <Link
           href="/account/billing"
           className="hidden min-h-11 items-center sm:inline-flex"
-          title={`${used} traduction(s) IA aujourd'hui`}
+          title="Utilisation de ton quota IA"
         >
-          {quota === null
-            ? `${used} · ILLIMITÉ`
-            : `${used} / ${quota} AUJOURD'HUI`}
+          {quotaCounterLabel({
+            used,
+            quota: quota ?? null,
+            period: period ?? "none",
+          })}
         </Link>
       ) : null}
       <details className="relative">

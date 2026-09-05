@@ -20,7 +20,15 @@ vi.mock("@/lib/supabase/server", () => ({
       getUser: async () => ({ data: { user: { id: "test-user" } }, error: null }),
     },
     rpc: async () => ({
-      data: [{ allowed: true, used: 1, quota: 5 }],
+      data: [
+        {
+          allowed: true,
+          used: 1,
+          quota: 15,
+          period: "week",
+          history_enabled: true,
+        },
+      ],
       error: null,
     }),
     from: () => ({ insert: async () => ({ error: null }) }),

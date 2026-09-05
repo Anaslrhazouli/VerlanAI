@@ -4,16 +4,16 @@
 
 Le parcours d'inscription demande le nom complet. Après confirmation email (si activée), la première connexion mène à `/account` pour ajouter une photo. Les comptes existants incomplets passent par le même écran. La photo est ensuite modifiable, comme le nom, et apparaît dans les en-têtes de l'application, de l'accueil, des tarifs et du compte.
 
-`/pricing` présente Gratuit (5/jour), Basic (2 €/mois, 39/jour), Pro (5 €/mois, sans quota journalier de plan). Les protections existantes de 20 demandes/minute et 100/24 h par adresse restent applicables et sont indiquées sur la page. Les quotas se remettent à zéro à minuit UTC ; un changement d'offre conserve la consommation du jour.
+`/pricing` présente Gratuit (2 traductions au total, sans historique), Basic (2 €/mois, 15/semaine avec historique) et Pro (5 €/mois, illimité avec historique). Les protections existantes de 20 demandes/minute et 100/24 h par adresse restent applicables. La semaine Basic repart le lundi à 00:00 UTC ; le quota gratuit ne se renouvelle pas.
 
 Checkout, portail de facturation, webhooks et quotas sont implémentés. **Sans la configuration complète ci-dessous, les boutons payants sont désactivés et les routes de facturation refusent l'opération.** Un retour `?checkout=success` ne donne aucun droit : seule la synchronisation serveur d'un abonnement Stripe actif, non expiré et au prix reconnu le fait.
 
 ## 1. Appliquer la migration Supabase avant le déploiement
 
-Projet : `odjfxslgzyqlmrdsubzn`. Nouvelle migration :
+Projet : `odjfxslgzyqlmrdsubzn`. Après la migration profils/abonnements déjà appliquée, appliquer aussi :
 
 ```text
-supabase/migrations/20260905131807_subscription_profiles.sql
+supabase/migrations/20260905151751_tier_entitlements.sql
 ```
 
 Avec le CLI authentifié et le projet lié :
@@ -26,7 +26,7 @@ supabase db push
 
 Vérifier que seules les migrations attendues sont proposées. Si le projet n'est pas lié, utiliser `supabase login`, puis `supabase link --project-ref odjfxslgzyqlmrdsubzn` ; saisir le mot de passe de base dans le terminal si demandé. Autre possibilité : exécuter la nouvelle migration dans le SQL Editor, en une transaction, puis réconcilier son historique CLI avant un futur `db push`.
 
-La migration ajoute les champs de profil, les tables privées `subscriptions` et `billing_locks`, les fonctions de synchronisation et les nouvelles règles de quota. Les rôles clients n'ont aucun droit d'écriture sur la facturation ni sur `profiles.plan`. Les anciens plans attribués manuellement ne donnent plus de quota payant sans abonnement enregistré valide.
+La première migration ajoute les profils et la facturation. La nouvelle migration applique les trois droits commerciaux, ajoute les compteurs par période et bloque l’historique de l’offre gratuite par RLS. Les rôles clients n'ont aucun droit d'écriture sur la facturation ni sur `profiles.plan`.
 
 Le bucket public **`profilepic`** existant est réutilisé. La migration fixe ses types d'image et sa limite de stockage, et restreint les écritures au chemin `<auth.uid()>/avatar.jpg`, y compris en présence d'une ancienne policy permissive. Les autres buckets ne changent pas. Le lien d'une photo reste public ; les noms et les abonnements sont privés.
 
@@ -47,7 +47,7 @@ Renseigner `.env.local`, puis les secrets Vercel correspondants :
 
 ```dotenv
 APP_URL=http://localhost:3005
-SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_SECRET_KEY=
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 STRIPE_PRICE_BASIC=price_...
@@ -99,7 +99,7 @@ Sources : [Checkout pour abonnements](https://docs.stripe.com/billing/subscripti
 1. Inscription, confirmation email, photo, modification du nom/photo, déconnexion/reconnexion. Vérifier l'objet dans `profilepic` et l'avatar après rechargement.
 2. Deux comptes distincts : aucune modification de l'autre profil, photo ou abonnement ; aucune auto-attribution de plan avec la clé publique.
 3. Checkout Basic puis Pro en mode test, carte refusée, authentification supplémentaire, fermeture/retour arrière. Le quota reste gratuit sans paiement confirmé.
-4. Livraison/rejeu du webhook, renouvellement, changement d'offre, impayé et résiliation. Comparer `/account/billing`, `subscriptions` et `quota_status()` ; vérifier la conservation de la consommation du jour.
+4. Livraison/rejeu du webhook, renouvellement, changement d'offre, impayé et résiliation. Comparer `/account/billing`, `subscriptions` et `quota_status()` ; vérifier les périodes `lifetime`, `week` et `none`, puis l’accès à l’historique.
 5. Portail : facture, carte et résiliation ; revenir dans l'app et actualiser l'état si le webhook est encore en cours. Ne pas modifier manuellement `profiles.plan` pour simuler une réussite.
 6. Activer les alertes d'échec de webhook dans Stripe. En cas d'incident, corriger la configuration puis renvoyer l'événement depuis le dashboard ; l'API relit l'abonnement actuel. Plusieurs abonnements vivants pour le même client bloquent la synchronisation et nécessitent une résolution dans Stripe.
 7. Remplacer les secrets/prix test par ceux du mode live, configurer son propre webhook et son portail, puis refaire une recette. Compléter aussi [les prérequis SMTP, OAuth et Redis](production.md).
@@ -129,4 +129,4 @@ Ouvrir `/signup` sur `http://localhost:3006`, utiliser une adresse `@example.tes
 
 **Limite de la recette de cette branche :** aucune clé Stripe ni accès administrateur au Supabase distant n'était disponible. Les migrations et parcours locaux sont vérifiés ; l'application de la migration distante, le vrai bucket, le portail configuré et les transactions Stripe restent à valider avec la procédure ci-dessus.
 
-Recette locale effectuée le 5 septembre 2026 : 93 tests réussis, TypeScript, ESLint et build de production validés. Parcours navigateur : inscription avec nom, finalisation du profil, aperçu, erreur d'upload puis nouvelle tentative réussie, modification du nom/photo, avatar chargé dans la navigation, accès au compte au clavier, tarifs et quota gratuit. Rendus inspectés à 320 px, 390 px et sur desktop. Une URL de retour de paiement fabriquée n'active aucune offre. La revue a notamment renforcé le renouvellement des verrous avant une écriture Stripe et le rejet d'un SVG déguisé en PNG.
+Recette locale effectuée le 5 septembre 2026 : 97 tests réussis, dont les trois périodes de quota et la RLS de l’historique. TypeScript, ESLint et build de production validés. Parcours navigateur : inscription avec nom, finalisation du profil, aperçu, erreur d'upload puis nouvelle tentative réussie, modification du nom/photo, avatar chargé dans la navigation, accès au compte au clavier, tarifs et quota gratuit. Rendus inspectés à 320 px, 390 px et sur desktop. Une URL de retour de paiement fabriquée n'active aucune offre.

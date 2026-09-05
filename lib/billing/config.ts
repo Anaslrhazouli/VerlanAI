@@ -1,10 +1,12 @@
+import { getSupabaseSecretKey } from "@/lib/supabase/secret";
+
 export function billingConfig() {
   const key = process.env.STRIPE_SECRET_KEY;
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
   const basic = process.env.STRIPE_PRICE_BASIC;
   const pro = process.env.STRIPE_PRICE_PRO;
   const site = process.env.APP_URL;
-  const adminKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const adminKey = getSupabaseSecretKey();
   if (
     !key ||
     !webhookSecret ||

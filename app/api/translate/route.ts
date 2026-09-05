@@ -124,6 +124,7 @@ export async function POST(request: Request) {
     return fail("QUOTA_EXCEEDED", 429, {
       used: quota?.used ?? null,
       quota: quota?.quota ?? null,
+      period: quota?.period ?? null,
     });
   }
 
@@ -152,40 +153,43 @@ export async function POST(request: Request) {
     // les boutons de vote — elle n'echoue pas.
     let translationId: string | null = null;
 
-    try {
-      const { data: inserted, error: insertError } = await supabase
-        .from("translations")
-        .insert({
-          user_id: user.id,
-          mode: payload.mode,
-          locale_hint: payload.localeHint,
-          intensity: payload.mode === "transform" ? payload.intensity : null,
-          input_text: payload.text,
-          result: validated.data,
-        })
-        .select("id")
-        .single();
+    if (quota.history_enabled === true) {
+      try {
+        const { data: inserted, error: insertError } = await supabase
+          .from("translations")
+          .insert({
+            user_id: user.id,
+            mode: payload.mode,
+            locale_hint: payload.localeHint,
+            intensity: payload.mode === "transform" ? payload.intensity : null,
+            input_text: payload.text,
+            result: validated.data,
+          })
+          .select("id")
+          .single();
 
-      if (insertError) {
-        console.warn(
-          JSON.stringify({
-            request_id: requestId,
-            event: "history_insert_failed",
-            code: insertError.message,
-          }),
-        );
-      } else {
-        translationId = inserted?.id ?? null;
+        if (insertError) {
+          console.warn(
+            JSON.stringify({
+              request_id: requestId,
+              event: "history_insert_failed",
+              code: insertError.message,
+            }),
+          );
+        } else {
+          translationId = inserted?.id ?? null;
+        }
+      } catch {
+        // Idem : on n'échoue jamais la requête pour l'historique.
       }
-    } catch {
-      // Idem : on n'échoue jamais la requête pour l'historique.
     }
 
     logRequest({ ...meta, ...done(200, usage) });
     return NextResponse.json({
       ...validated.data,
       translationId,
-      usage: { used: quota.used, quota: quota.quota },
+      historyEnabled: quota.history_enabled === true,
+      usage: { used: quota.used, quota: quota.quota, period: quota.period },
     });
   } catch {
     logRequest({ ...meta, ...done(502) });

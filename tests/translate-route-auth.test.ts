@@ -53,12 +53,33 @@ function anonymous() {
   getUserMock.mockResolvedValue({ data: { user: null }, error: null });
 }
 
-function quotaAllows(used = 1, quota = 5) {
-  rpcMock.mockResolvedValue({ data: [{ allowed: true, used, quota }], error: null });
+function quotaAllows(
+  used = 1,
+  quota: number | null = 15,
+  period = "week",
+  historyEnabled = true,
+) {
+  rpcMock.mockResolvedValue({
+    data: [
+      {
+        allowed: true,
+        used,
+        quota,
+        period,
+        history_enabled: historyEnabled,
+      },
+    ],
+    error: null,
+  });
 }
 
-function quotaDenies(used = 5, quota = 5) {
-  rpcMock.mockResolvedValue({ data: [{ allowed: false, used, quota }], error: null });
+function quotaDenies(used = 15, quota = 15, period = "week") {
+  rpcMock.mockResolvedValue({
+    data: [
+      { allowed: false, used, quota, period, history_enabled: true },
+    ],
+    error: null,
+  });
 }
 
 function modelReplies(payload: unknown = modelOutput) {
@@ -153,7 +174,8 @@ describe("POST /api/translate — quota", () => {
     expect(response.status).toBe(429);
     const body = await response.json();
     expect(body.error).toBe("QUOTA_EXCEEDED");
-    expect(body.quota).toBe(5);
+    expect(body.quota).toBe(15);
+    expect(body.period).toBe("week");
     expect(createMock).not.toHaveBeenCalled();
   });
 
@@ -170,9 +192,9 @@ describe("POST /api/translate — quota", () => {
     expect(rpcOrder).toBeLessThan(openaiOrder);
   });
 
-  it("200 renvoie l'usage pour que l'UI affiche « 1 / 5 »", async () => {
+  it("200 renvoie l'usage hebdomadaire pour l'interface", async () => {
     signedIn();
-    quotaAllows(1, 5);
+    quotaAllows(1, 15);
     modelReplies();
 
     const response = await POST(postRequest(DECODE));
@@ -180,11 +202,26 @@ describe("POST /api/translate — quota", () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.result).toBe(modelOutput.result);
-    expect(body.usage).toEqual({ used: 1, quota: 5 });
+    expect(body.usage).toEqual({ used: 1, quota: 15, period: "week" });
+    expect(body.historyEnabled).toBe(true);
   });
 });
 
 describe("POST /api/translate — historique", () => {
+  it("ne conserve rien pour l'offre gratuite", async () => {
+    signedIn();
+    quotaAllows(1, 2, "lifetime", false);
+    modelReplies();
+
+    const response = await POST(postRequest(DECODE));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(insertMock).not.toHaveBeenCalled();
+    expect(body.translationId).toBeNull();
+    expect(body.historyEnabled).toBe(false);
+  });
+
   it("enregistre la traduction pour le compte", async () => {
     signedIn();
     quotaAllows();

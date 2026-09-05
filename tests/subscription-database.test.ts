@@ -81,6 +81,54 @@ it("les écritures du bucket sont isolées même avec une ancienne policy trop l
   await db.exec("reset role");
 });
 
+it("l'offre gratuite accorde 2 traductions au total et aucun historique", async () => {
+  await db.exec(
+    `set role authenticated; set request.jwt.claim.sub = '${alice}';`,
+  );
+  expect((await db.query("select * from public.consume_quota()")).rows).toEqual([
+    {
+      allowed: true,
+      used: 1,
+      quota: 2,
+      period: "lifetime",
+      history_enabled: false,
+    },
+  ]);
+  expect((await db.query("select * from public.consume_quota()")).rows).toEqual([
+    {
+      allowed: true,
+      used: 2,
+      quota: 2,
+      period: "lifetime",
+      history_enabled: false,
+    },
+  ]);
+  expect((await db.query("select * from public.consume_quota()")).rows).toEqual([
+    {
+      allowed: false,
+      used: 2,
+      quota: 2,
+      period: "lifetime",
+      history_enabled: false,
+    },
+  ]);
+  await expect(
+    db.exec(
+      `insert into public.translations(user_id,mode,locale_hint,input_text,result)
+       values('${alice}','decode','auto','wsh','{}')`,
+    ),
+  ).rejects.toThrow(/row-level security/);
+
+  await db.exec("reset role");
+  await db.exec(
+    `insert into public.translations(user_id,mode,locale_hint,input_text,result)
+     values('${alice}','decode','auto','ancien','{}')`,
+  );
+  await db.exec("set role authenticated");
+  expect((await db.query("select id from public.translations")).rows).toEqual([]);
+  await db.exec("reset role");
+});
+
 it("seul le serveur synchronise l'abonnement, et l'expiration retire le quota payant", async () => {
   await db.exec(
     `set role authenticated; set request.jwt.claim.sub = '${alice}';`,
@@ -131,14 +179,44 @@ it("seul le serveur synchronise l'abonnement, et l'expiration retire le quota pa
   await db.exec(
     `reset role; set role authenticated; set request.jwt.claim.sub = '${alice}'`,
   );
-  expect((await db.query("select * from public.consume_quota()")).rows).toEqual(
-    [{ allowed: true, used: 1, quota: 39 }],
+  for (let used = 1; used <= 15; used += 1) {
+    expect((await db.query("select * from public.consume_quota()")).rows).toEqual([
+      {
+        allowed: true,
+        used,
+        quota: 15,
+        period: "week",
+        history_enabled: true,
+      },
+    ]);
+  }
+  expect((await db.query("select * from public.consume_quota()")).rows).toEqual([
+    {
+      allowed: false,
+      used: 15,
+      quota: 15,
+      period: "week",
+      history_enabled: true,
+    },
+  ]);
+  await db.exec(
+    `insert into public.translations(user_id,mode,locale_hint,input_text,result)
+     values('${alice}','decode','auto','nouveau','{}')`,
   );
+  expect((await db.query("select input_text from public.translations order by input_text")).rows).toEqual([
+    { input_text: "ancien" },
+    { input_text: "nouveau" },
+  ]);
   await db.exec(
     "reset role; update public.subscriptions set current_period_end = now()-interval '1 second'; set role authenticated",
   );
   expect((await db.query("select * from public.quota_status()")).rows).toEqual([
-    { used: 1, quota: 5 },
+    {
+      used: 2,
+      quota: 2,
+      period: "lifetime",
+      history_enabled: false,
+    },
   ]);
   await db.exec("reset role; set role service_role");
   await db.exec(
@@ -147,6 +225,20 @@ it("seul le serveur synchronise l'abonnement, et l'expiration retire le quota pa
   await db.exec("reset role; set role authenticated");
   expect((await db.query("select plan from public.profiles")).rows).toEqual([
     { plan: "free" },
+  ]);
+  await db.exec("reset role; set role service_role");
+  await db.exec(
+    `select public.sync_subscription('${alice}','${owner}','cus_a','sub_a','active','pro',now()+interval '30 days',false)`,
+  );
+  await db.exec("reset role; set role authenticated");
+  expect((await db.query("select * from public.consume_quota()")).rows).toEqual([
+    {
+      allowed: true,
+      used: 1,
+      quota: null,
+      period: "none",
+      history_enabled: true,
+    },
   ]);
   await db.exec("reset role");
 });
