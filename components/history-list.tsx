@@ -20,8 +20,8 @@ function HistoryRow({
 
   return (
     <li className="grid gap-2 bg-paper py-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start sm:gap-4">
-      <span className="text-base">{entry.input}</span>
-      <span className="text-base text-muted">{entry.output}</span>
+      <span className="text-base [overflow-wrap:anywhere]">{entry.input}</span>
+      <span className="text-base text-muted [overflow-wrap:anywhere]">{entry.output}</span>
 
       <div className="flex items-center gap-2 justify-self-start sm:justify-self-end">
         <span className="font-mono text-[10px] text-muted">{entry.at}</span>

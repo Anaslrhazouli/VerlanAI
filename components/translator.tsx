@@ -121,6 +121,7 @@ export function Translator({
   const [notice, setNotice] = useState<string | null>(null);
   const [result, setResult] = useState<TranslationResult | null>(null);
   const [analysedText, setAnalysedText] = useState("");
+  const [resultIsDemo, setResultIsDemo] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(initialHistory);
   const [usage, setUsage] = useState(initialUsage);
   const [quotaReached, setQuotaReached] = useState(false);
@@ -173,6 +174,7 @@ export function Translator({
       const demo = translateWithPatterns(payload);
       setResult(demo);
       setAnalysedText(text);
+      setResultIsDemo(true);
       // Aucun id : le mode démo n'écrit rien en base, donc rien à noter.
       setTranslationId(null);
       remember(text, demo.result);
@@ -227,6 +229,7 @@ export function Translator({
       };
       setResult(data);
       setAnalysedText(text);
+      setResultIsDemo(false);
       setTranslationId(data.translationId ?? null);
       if (data.usage) setUsage(data.usage);
       remember(text, data.result, data.translationId ?? null);
@@ -372,6 +375,8 @@ export function Translator({
         <ResultPanel
           data={result}
           sourceText={analysedText}
+          mode={mode}
+          isDemo={resultIsDemo}
           compact={!isApp}
           busy={loading}
           onRerun={isApp ? () => void submit() : undefined}

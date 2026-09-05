@@ -1,8 +1,9 @@
 import { CopyButton } from "@/components/copy-button";
+import { ShareButton } from "@/components/share-button";
 import { VoteButtons } from "@/components/vote-buttons";
 import { RegisterBadges } from "@/components/register-badges";
 import { TermCard } from "@/components/term-card";
-import type { TranslationResult } from "@/lib/schemas/translate";
+import type { TranslateMode, TranslationResult } from "@/lib/schemas/translate";
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -52,6 +53,8 @@ function MonoLabel({
 export function ResultPanel({
   data,
   sourceText,
+  mode,
+  isDemo,
   compact = false,
   busy = false,
   onRerun,
@@ -59,6 +62,8 @@ export function ResultPanel({
 }: {
   data: TranslationResult;
   sourceText: string;
+  mode: TranslateMode;
+  isDemo: boolean;
   compact?: boolean;
   busy?: boolean;
   onRerun?: () => void;
@@ -72,7 +77,7 @@ export function ResultPanel({
       <div className="grid gap-2.5">
         <MonoLabel>PHRASE ANALYSÉE</MonoLabel>
         <p
-          className={`${compact ? "text-[17px]" : "text-[19px]"} leading-relaxed text-muted`}
+          className={`${compact ? "text-[17px]" : "text-[19px]"} leading-relaxed text-muted [overflow-wrap:anywhere]`}
         >
           {segments.map((segment, index) =>
             segment.hit ? (
@@ -89,10 +94,11 @@ export function ResultPanel({
       <div
         className={`grid gap-3 ${compact ? "" : "border-t border-line pt-7"}`}
       >
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <MonoLabel tone="brand">RÉSULTAT</MonoLabel>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1">
             <CopyButton value={data.result} />
+            <ShareButton input={{ sourceText, resultText: data.result, mode, isDemo }} />
             {onRerun ? (
               <button
                 type="button"
@@ -108,7 +114,7 @@ export function ResultPanel({
         <p
           className={`${
             compact ? "text-[21px] sm:text-[25px]" : "text-[26px] sm:text-[32px]"
-          } leading-[1.35] font-semibold`}
+          } leading-[1.35] font-semibold [overflow-wrap:anywhere]`}
         >
           {data.result}
         </p>

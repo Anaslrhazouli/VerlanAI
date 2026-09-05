@@ -105,7 +105,7 @@ le plan de l'utilisateur. **Il ne manque que le paiement** — aucune refonte.
 
 - [ ] Les 8 termes du lexique de la landing sont écrits en dur dans [app/page.tsx](app/page.tsx). C'est du contenu éditorial, pas une sortie IA — acceptable, mais à ne pas laisser grossir : ça finirait par ressembler au dictionnaire que le produit n'est pas
 - [ ] Bouton « signaler une mauvaise traduction » — présent dans la maquette, retiré faute de backend
-- [ ] Partage d'une traduction (image ou lien)
+- [x] Partage d'une traduction en image : aperçu, PNG vertical, téléchargement et menu natif. Carte démo marquée « SANS IA », textes longs conservés. Validation sur iPhone physique à faire avant publication.
 - [ ] Le compteur `5/5` devrait indiquer l'heure de remise à zéro
 - [ ] Mode sombre : les tokens existent dans [app/globals.css](app/globals.css), aucun sélecteur ne les active
 
