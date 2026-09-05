@@ -8,6 +8,7 @@ import { UserMenu } from "@/components/user-menu";
 import { createClient } from "@/lib/supabase/server";
 import { readProfile } from "@/lib/supabase/profile";
 import { profileComplete, type Profile } from "@/lib/profile";
+import type { UsageStatus } from "@/lib/quota";
 
 export const metadata: Metadata = {
   title: "L'app — Verlan.ai",
@@ -25,7 +26,9 @@ export default async function AppPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  let usage: { used: number; quota: number | null } | null = null;
+  let usage: UsageStatus | null = null;
+  let historyEnabled = false;
+  let explanationsEnabled = false;
   let history: HistoryEntry[] = [];
   let profile: Profile | null = null;
 
@@ -44,7 +47,11 @@ export default async function AppPage() {
     const row = Array.isArray(quotaResult.data)
       ? quotaResult.data[0]
       : quotaResult.data;
-    if (!quotaResult.error && row) usage = { used: row.used, quota: row.quota };
+    if (!quotaResult.error && row) {
+      usage = { used: row.used, quota: row.quota, period: row.period };
+      historyEnabled = row.history_enabled === true;
+      explanationsEnabled = row.explanations_enabled === true;
+    }
 
     const heure = new Intl.DateTimeFormat("fr-FR", {
       hour: "2-digit",
@@ -74,6 +81,7 @@ export default async function AppPage() {
               profile={profile}
               used={usage?.used}
               quota={usage?.quota}
+              period={usage?.period}
             />
           ) : (
             <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.12em]">
@@ -111,6 +119,8 @@ export default async function AppPage() {
             isAuthenticated={Boolean(user)}
             initialUsage={usage}
             initialHistory={history}
+            initialHistoryEnabled={historyEnabled}
+            initialExplanationsEnabled={explanationsEnabled}
           />
         </div>
       </main>

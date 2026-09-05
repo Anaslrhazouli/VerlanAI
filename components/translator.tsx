@@ -9,6 +9,11 @@ import { ModeSwitch } from "@/components/mode-switch";
 import { ResultPanel } from "@/components/result-panel";
 import { MAX_INPUT_CHARS } from "@/lib/constants";
 import { translateWithPatterns } from "@/lib/patterns/engine";
+import {
+  quotaCounterLabel,
+  quotaResetCopy,
+  type UsageStatus,
+} from "@/lib/quota";
 import { formatRetryDelay } from "@/lib/retry-delay";
 import type {
   Intensity,
@@ -101,13 +106,17 @@ export function Translator({
   isAuthenticated = false,
   initialUsage = null,
   initialHistory = [],
+  initialHistoryEnabled = false,
+  initialExplanationsEnabled = false,
 }: {
   variant: "landing" | "app";
   /** Faux => mode démo local par patterns, aucun appel réseau ni IA. */
   isAuthenticated?: boolean;
-  initialUsage?: { used: number; quota: number | null } | null;
+  initialUsage?: UsageStatus | null;
   /** Historique lu en base pour un compte connecté ; vide en mode démo. */
   initialHistory?: HistoryEntry[];
+  initialHistoryEnabled?: boolean;
+  initialExplanationsEnabled?: boolean;
 }) {
   const isApp = variant === "app";
   const textareaId = useId();
@@ -125,6 +134,10 @@ export function Translator({
   const [resultIsDemo, setResultIsDemo] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(initialHistory);
   const [usage, setUsage] = useState(initialUsage);
+  const [historyEnabled, setHistoryEnabled] = useState(initialHistoryEnabled);
+  const [explanationsEnabled, setExplanationsEnabled] = useState(
+    initialExplanationsEnabled,
+  );
   const [quotaReached, setQuotaReached] = useState(false);
   const [translationId, setTranslationId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -209,7 +222,11 @@ export function Translator({
         if (body?.error === "QUOTA_EXCEEDED") {
           setQuotaReached(true);
           if (body?.used != null)
-            setUsage({ used: body.used, quota: body.quota });
+            setUsage({
+              used: body.used,
+              quota: body.quota,
+              period: body.period,
+            });
           router.refresh();
         } else {
           setNotice(
@@ -231,14 +248,19 @@ export function Translator({
 
       const data = (await response.json()) as TranslationResult & {
         translationId?: string | null;
-        usage?: { used: number; quota: number | null };
+        historyEnabled?: boolean;
+        explanationsEnabled?: boolean;
+        usage?: UsageStatus;
       };
       setResult(data);
       setAnalysedText(text);
       setResultIsDemo(false);
       setTranslationId(data.translationId ?? null);
       if (data.usage) setUsage(data.usage);
-      remember(text, data.result, data.translationId ?? null);
+      setHistoryEnabled(data.historyEnabled === true);
+      setExplanationsEnabled(data.explanationsEnabled === true);
+      if (data.historyEnabled)
+        remember(text, data.result, data.translationId ?? null);
       // Le compteur de l'en-tete est rendu cote serveur : sans ce refresh il
       // resterait fige sur la valeur du chargement de page.
       router.refresh();
@@ -353,7 +375,7 @@ export function Translator({
         href="/signup"
         className="mt-1 inline-flex min-h-11 items-center justify-self-start bg-brand px-5 py-3 font-mono text-[11px] font-bold tracking-[0.14em] text-ink transition-colors duration-[120ms] hover:bg-ink hover:text-brand"
       >
-        CRÉER UN COMPTE — 5 / JOUR GRATUIT
+        CRÉER UN COMPTE — 2 TRADUCTIONS IA
       </a>
     </div>
   ) : null;
@@ -361,12 +383,12 @@ export function Translator({
   const quotaBanner = quotaReached ? (
     <div className="grid gap-2 border border-brand bg-surface p-4" role="alert">
       <p className="font-mono text-[10px] tracking-[0.12em] text-brand">
-        QUOTA ATTEINT · {usage?.used ?? 0} / {usage?.quota ?? 5}{" "}
-        AUJOURD&rsquo;HUI
+        QUOTA ATTEINT · {usage ? quotaCounterLabel(usage) : "LIMITE ATTEINTE"}
       </p>
       <p className="text-[14px] leading-normal text-body">
-        Tu as utilisé tes traductions IA du jour. Le compteur repart demain — le
-        mode démo reste disponible entre-temps.
+        {usage
+          ? quotaResetCopy(usage.period)
+          : "Ton quota IA est épuisé."} Le mode démo reste disponible.
       </p>
       <Link
         href="/pricing"
@@ -397,6 +419,7 @@ export function Translator({
           busy={loading}
           onRerun={isApp ? () => void submit() : undefined}
           translationId={translationId}
+          showExplanations={explanationsEnabled}
         />
       ) : null}
     </div>
@@ -515,7 +538,21 @@ export function Translator({
         </div>
       </div>
 
-      <HistoryList key={history.length} entries={history} />
+      {historyEnabled ? (
+        <HistoryList key={history.length} entries={history} />
+      ) : isAuthenticated ? (
+        <div className="border-t border-line pt-7">
+          <p className="font-mono text-[11px] tracking-[0.12em] text-muted">
+            HISTORIQUE DISPONIBLE AVEC BASIC ET PRO
+          </p>
+          <Link
+            href="/pricing"
+            className="mt-3 inline-flex min-h-11 items-center font-mono text-[11px] font-bold underline underline-offset-4 hover:text-brand"
+          >
+            VOIR LES OFFRES
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 }

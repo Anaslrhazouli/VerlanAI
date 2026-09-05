@@ -35,12 +35,15 @@ export type TranslationCall = {
  */
 export async function requestTranslation(
   payload: TranslateRequest,
+  includeExplanations = true,
 ): Promise<TranslationCall> {
   const response = await getClient().responses.create({
     model: getModel(),
     reasoning: { effort: "low" },
     store: false,
-    instructions: TRANSLATOR_INSTRUCTIONS,
+    instructions: includeExplanations
+      ? TRANSLATOR_INSTRUCTIONS
+      : `${TRANSLATOR_INSTRUCTIONS}\n\nFREE PLAN OUTPUT\nReturn the main translation and, when useful, one alternative. Always return empty arrays for detectedRegisters and terms, and an empty string for contextNote. Do not include linguistic explanations.`,
     input: buildUserInput(payload),
     text: {
       format: {

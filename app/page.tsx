@@ -176,7 +176,7 @@ export default async function LandingPage() {
                 ESSAYER — GRATUIT
               </Link>
               <span className="font-mono text-[11px] tracking-[0.1em] text-muted">
-                DÉMO LIBRE · IA SUR COMPTE, 5 / JOUR
+                DÉMO LIBRE · IA SUR COMPTE, 2 ESSAIS
               </span>
             </div>
           </div>

@@ -59,6 +59,7 @@ export function ResultPanel({
   busy = false,
   onRerun,
   translationId = null,
+  showExplanations = true,
 }: {
   data: TranslationResult;
   sourceText: string;
@@ -69,6 +70,7 @@ export function ResultPanel({
   onRerun?: () => void;
   /** Absent en mode démo et si l'écriture en base a échoué : pas de vote. */
   translationId?: string | null;
+  showExplanations?: boolean;
 }) {
   const segments = buildSegments(sourceText, data);
 
@@ -118,7 +120,7 @@ export function ResultPanel({
         >
           {data.result}
         </p>
-        {data.contextNote ? (
+        {showExplanations && data.contextNote ? (
           <p className="text-[15px] leading-normal text-muted">{data.contextNote}</p>
         ) : null}
 
@@ -141,27 +143,29 @@ export function ResultPanel({
         </div>
       ) : null}
 
-      {data.detectedRegisters.length > 0 ? (
+      {showExplanations && data.detectedRegisters.length > 0 ? (
         <div className="grid gap-2.5">
           <MonoLabel>REGISTRES DÉTECTÉS</MonoLabel>
           <RegisterBadges registers={data.detectedRegisters} />
         </div>
       ) : null}
 
-      <div className="grid gap-2.5">
-        <MonoLabel>TERMES DÉTECTÉS · {data.terms.length}</MonoLabel>
-        {data.terms.length > 0 ? (
-          <div className="grid gap-px border border-line bg-line">
-            {data.terms.map((term, index) => (
-              <TermCard key={`${term.source}-${index}`} term={term} />
-            ))}
-          </div>
-        ) : (
-          <p className="text-[15px] text-muted">
-            Aucun terme non standard détecté.
-          </p>
-        )}
-      </div>
+      {showExplanations ? (
+        <div className="grid gap-2.5">
+          <MonoLabel>TERMES DÉTECTÉS · {data.terms.length}</MonoLabel>
+          {data.terms.length > 0 ? (
+            <div className="grid gap-px border border-line bg-line">
+              {data.terms.map((term, index) => (
+                <TermCard key={`${term.source}-${index}`} term={term} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-[15px] text-muted">
+              Aucun terme non standard détecté.
+            </p>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

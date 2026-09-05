@@ -41,7 +41,7 @@ l'état, une mise en ligne coûterait cher.
 > de compte est illimitée et gratuite. La confirmation par email étant
 > désactivée, une seule personne peut créer 1 000 comptes avec des adresses
 > qu'elle ne possède pas — soit **5 000 appels OpenAI gratuits**. Le quota par
-> compte ne sert à rien tant que les comptes eux-mêmes sont gratuits et infinis.
+> compte ne suffit pas tant que les comptes eux-mêmes sont gratuits et infinis.
 
 À faire **avant** le déploiement :
 
@@ -67,17 +67,20 @@ Déploiement :
 
 ### 3. Brancher le paiement
 
-Les plans existent déjà en base : `plan_limits` contient `free` (5/jour),
-`basic` (39/jour) et `pro` (illimité). `consume_quota()` lit la limite depuis
-le plan de l'utilisateur. **Il ne manque que le paiement** — aucune refonte.
+Les plans existent déjà en base : `free` (2 traductions au total, sans
+explications ni historique), `basic` (15/semaine avec explications et
+historique) et `pro` (illimité avec explications et historique).
+`consume_quota()` lit ces droits depuis le plan de l'utilisateur.
 
 - [x] Stripe Checkout pour `basic` (2 €/mois) et `pro` (5 €/mois) — achats désactivés sans configuration
 - [x] Synchronisation privée des abonnements et de `profiles.plan` via `service_role`, avec verrou par compte
 - [x] Page Tarifs, accès depuis le quota atteint et espace Abonnement
-- [x] Résiliation en fin de période, expiration et impayés → quota gratuit, consommation du jour conservée
+- [x] Résiliation en fin de période, expiration et impayés → droits gratuits et compteur gratuit conservé
 - [x] Signature Stripe, doublons, ordre des événements et concurrence testés
 - [x] Nom complet, photo `profilepic`, modification du profil et menu avec avatar
-- [ ] Appliquer la migration distante `20260905131807_subscription_profiles.sql` et vérifier le vrai bucket
+- [x] Migration profils/abonnements `20260905131807_subscription_profiles.sql` appliquée à distance (confirmé par le propriétaire, 2026-09-05)
+- [ ] Appliquer la migration distante `20260905151751_tier_entitlements.sql`
+- [ ] Appliquer ensuite `20260905181500_explanation_entitlement.sql`
 - [ ] Renseigner les secrets/prix Stripe, `APP_URL` et la clé serveur Supabase ; configurer le portail et le webhook
 - [ ] Recette Stripe test puis live selon [le guide](docs/subscriptions.md)
 
@@ -110,7 +113,7 @@ le plan de l'utilisateur. **Il ne manque que le paiement** — aucune refonte.
 - [ ] Les 8 termes du lexique de la landing sont écrits en dur dans [app/page.tsx](app/page.tsx). C'est du contenu éditorial, pas une sortie IA — acceptable, mais à ne pas laisser grossir : ça finirait par ressembler au dictionnaire que le produit n'est pas
 - [ ] Bouton « signaler une mauvaise traduction » — présent dans la maquette, retiré faute de backend
 - [x] Partage d'une traduction en image : aperçu, PNG vertical, téléchargement et menu natif. Carte démo marquée « SANS IA », textes longs conservés. Validation sur iPhone physique à faire avant publication.
-- [x] L'espace Abonnement indique la remise à zéro à minuit UTC
+- [x] L'espace Abonnement distingue la limite gratuite totale, la semaine Basic et Pro illimité
 - [ ] Favoris de traductions/termes et recherche dans l'historique — prochaine amélioration recommandée ([audit produit](docs/product-review.md))
 - [ ] Mode sombre : les tokens existent dans [app/globals.css](app/globals.css), aucun sélecteur ne les active
 

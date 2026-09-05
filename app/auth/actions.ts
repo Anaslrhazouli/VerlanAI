@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit, getRateLimitIdentifier } from "@/lib/rate-limit";
 import { formatRetryDelay } from "@/lib/retry-delay";
 import { fullNameSchema } from "@/lib/profile";
+import { getSupabasePublishableKey } from "@/lib/supabase/config";
 
 export type AuthState = {
   error: string | null;
@@ -144,7 +145,7 @@ export async function signInWithGoogle() {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`,
       {
-        headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
+        headers: { apikey: getSupabasePublishableKey() },
         cache: "no-store",
         signal: AbortSignal.timeout(3_000),
       },

@@ -124,12 +124,17 @@ export async function POST(request: Request) {
     return fail("QUOTA_EXCEEDED", 429, {
       used: quota?.used ?? null,
       quota: quota?.quota ?? null,
+      period: quota?.period ?? null,
     });
   }
 
   /* --- 4. Appel IA ------------------------------------------------------- */
   try {
-    const { outputText, usage } = await requestTranslation(payload);
+    const explanationsEnabled = quota.explanations_enabled === true;
+    const { outputText, usage } = await requestTranslation(
+      payload,
+      explanationsEnabled,
+    );
 
     let modelJson: unknown;
     try {
@@ -145,6 +150,15 @@ export async function POST(request: Request) {
       return fail("UPSTREAM_ERROR", 502);
     }
 
+    const publicResult = explanationsEnabled
+      ? validated.data
+      : {
+          ...validated.data,
+          detectedRegisters: [],
+          terms: [],
+          contextNote: "",
+        };
+
     /* --- 5. Historique : best-effort. Le quota est déjà consommé, donc un
            échec d'écriture ne doit jamais priver l'utilisateur du résultat
            qu'il vient de payer. ------------------------------------------ */
@@ -152,40 +166,44 @@ export async function POST(request: Request) {
     // les boutons de vote — elle n'echoue pas.
     let translationId: string | null = null;
 
-    try {
-      const { data: inserted, error: insertError } = await supabase
-        .from("translations")
-        .insert({
-          user_id: user.id,
-          mode: payload.mode,
-          locale_hint: payload.localeHint,
-          intensity: payload.mode === "transform" ? payload.intensity : null,
-          input_text: payload.text,
-          result: validated.data,
-        })
-        .select("id")
-        .single();
+    if (quota.history_enabled === true) {
+      try {
+        const { data: inserted, error: insertError } = await supabase
+          .from("translations")
+          .insert({
+            user_id: user.id,
+            mode: payload.mode,
+            locale_hint: payload.localeHint,
+            intensity: payload.mode === "transform" ? payload.intensity : null,
+            input_text: payload.text,
+            result: validated.data,
+          })
+          .select("id")
+          .single();
 
-      if (insertError) {
-        console.warn(
-          JSON.stringify({
-            request_id: requestId,
-            event: "history_insert_failed",
-            code: insertError.message,
-          }),
-        );
-      } else {
-        translationId = inserted?.id ?? null;
+        if (insertError) {
+          console.warn(
+            JSON.stringify({
+              request_id: requestId,
+              event: "history_insert_failed",
+              code: insertError.message,
+            }),
+          );
+        } else {
+          translationId = inserted?.id ?? null;
+        }
+      } catch {
+        // Idem : on n'échoue jamais la requête pour l'historique.
       }
-    } catch {
-      // Idem : on n'échoue jamais la requête pour l'historique.
     }
 
     logRequest({ ...meta, ...done(200, usage) });
     return NextResponse.json({
-      ...validated.data,
+      ...publicResult,
       translationId,
-      usage: { used: quota.used, quota: quota.quota },
+      historyEnabled: quota.history_enabled === true,
+      explanationsEnabled,
+      usage: { used: quota.used, quota: quota.quota, period: quota.period },
     });
   } catch {
     logRequest({ ...meta, ...done(502) });

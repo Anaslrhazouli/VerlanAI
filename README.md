@@ -15,12 +15,13 @@ Ce n'est pas un dictionnaire : c'est une interprétation contextuelle par l'API 
 | --- | --- | --- |
 | Moteur | Dictionnaire local, **sans IA** | OpenAI, analyse contextuelle |
 | Où | Dans le navigateur | Serveur |
-| Quota | Illimité | **5 / jour** (plan `free`) |
-| Historique | Session uniquement | Persistant et privé |
+| Quota | Illimité | **2 au total** (plan `free`) |
+| Historique | Session uniquement | Basic et Pro uniquement |
+| Explications détaillées | Non | Basic et Pro uniquement |
 
 Le verrou est **côté serveur** : `/api/translate` répond `401` sans session, et le quota est consommé par une fonction Postgres atomique dont la limite est lue depuis le plan de l'utilisateur — jamais transmise par le client.
 
-Les offres `basic` (2 €/mois, 39/jour) et `pro` (5 €/mois, sans quota journalier de plan) sont intégrées à Stripe Checkout et au portail client. Les protections anti-abus s'appliquent à toutes les offres. Sans configuration Stripe, les achats restent désactivés. [Configuration et recette des abonnements](docs/subscriptions.md).
+Les offres `basic` (2 €/mois, 15/semaine avec explications et historique) et `pro` (5 €/mois, traductions illimitées avec explications et historique) sont intégrées à Stripe Checkout et au portail client. Les protections anti-abus s'appliquent à toutes les offres. Sans configuration Stripe, les achats restent désactivés. [Configuration et recette des abonnements](docs/subscriptions.md).
 
 L'inscription demande un **nom complet**, puis une **photo de profil** après connexion/confirmation. L'espace `/account` permet de les modifier ; le menu affiche le nom et l'avatar. Les photos sont stockées dans le bucket public Supabase `profilepic`, avec des écritures limitées au propriétaire.
 
@@ -48,11 +49,11 @@ L'application tourne sur [http://localhost:3000](http://localhost:3000) — land
 | `OPENAI_API_KEY` | Clé API OpenAI. **Serveur uniquement** — jamais exposée au navigateur, jamais commitée, jamais logguée. |
 | `OPENAI_MODEL` | Modèle utilisé (défaut : `gpt-5.6-terra`). |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL du projet Supabase. Publique par conception. |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé anonyme Supabase. **Publique par conception** — la sécurité repose sur la Row Level Security, pas sur le secret de la clé. Sans rapport avec `OPENAI_API_KEY`, qui reste strictement serveur. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clé publique Supabase. **Publique par conception** — la sécurité repose sur la Row Level Security. L’ancien nom `NEXT_PUBLIC_SUPABASE_ANON_KEY` reste accepté. |
 | `UPSTASH_REDIS_REST_URL` | Endpoint HTTPS Redis pour les compteurs partagés. Obligatoire sur Vercel ; facultatif en développement. |
 | `UPSTASH_REDIS_REST_TOKEN` | Token Redis en écriture. Serveur uniquement. Ne jamais utiliser le préfixe `NEXT_PUBLIC_`. |
 | `APP_URL` | Origine canonique pour les retours Stripe ; HTTPS en production. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Secret serveur réservé à la synchronisation de facturation. |
+| `SUPABASE_SECRET_KEY` | Secret serveur réservé à la synchronisation de facturation. L’ancien nom `SUPABASE_SERVICE_ROLE_KEY` reste accepté. |
 | `STRIPE_SECRET_KEY` | Clé secrète Stripe, côté serveur uniquement. |
 | `STRIPE_WEBHOOK_SECRET` | Secret de signature de la destination webhook. |
 | `STRIPE_PRICE_BASIC`, `STRIPE_PRICE_PRO` | Deux prix mensuels EUR Stripe, respectivement 2 € et 5 €. |
@@ -109,7 +110,7 @@ pnpm build && pnpm start
 
 1. Importer le repo dans Vercel.
 2. Déclarer `OPENAI_API_KEY` et `OPENAI_MODEL` dans *Project Settings → Environment Variables*.
-3. Déclarer aussi `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Déclarer aussi `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 4. Appliquer les migrations `supabase/migrations/` sur le projet Supabase.
 5. Configurer `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN`.
 6. Suivre [la configuration de production](docs/production.md) pour les emails et Google, puis déployer.
@@ -175,15 +176,15 @@ Avec un compte
           → consume_quota()                   (429 si le quota est atteint)
           → OpenAI Responses API              (JSON Schema strict, store:false)
           → revalidation Zod de la sortie     (502 si invalide)
-          → insertion dans l'historique       (best-effort, n'échoue jamais la requête)
-          → réponse JSON + usage { used, quota }
+          → historique si Basic/Pro           (best-effort, n'échoue jamais la requête)
+          → réponse JSON + usage { used, quota, period }
 ```
 
 ## Confidentialité
 
 - `store: false` sur chaque requête OpenAI — rien n'est conservé par le fournisseur.
 - **Mode démo (sans compte)** : le décodage se fait par dictionnaire local, dans le navigateur. Aucun appel réseau, aucune donnée enregistrée.
-- **Avec un compte** : les traductions sont enregistrées dans un historique privé, isolé par Row Level Security et supprimable par l'utilisateur.
+- **Avec Basic ou Pro** : les traductions sont enregistrées dans un historique privé, isolé par Row Level Security et supprimable par l'utilisateur. L’offre gratuite ne conserve aucun historique.
 - Les logs serveur ne contiennent **jamais** le texte utilisateur — uniquement `request_id`, mode, longueur, latence, statut, usage tokens.
 - Aucun contenu utilisateur dans les URLs.
 - Le partage crée une image locale ; seul le choix explicite d'une application la transmet à cette application.
