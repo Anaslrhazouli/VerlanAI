@@ -3,19 +3,29 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 /**
- * Confirmation « Le Retourne » : le second V pivote de 180deg (DESIGN.md §2 et
- * §7). Rotation et glissement horizontal uniquement — aucune echelle, aucun
- * rebond, aucune ombre. `prefers-reduced-motion` fige l'etat final.
+ * « Le Retourne » joue en trois temps (DESIGN.md §2 et §7) :
+ *   1. le V d'encre entre depuis la gauche, revele par le mouvement ;
+ *   2. le second V pivote de 180deg et devient orange — la marque se forme ;
+ *   3. le filet, puis le texte, entrent a leur tour.
+ * Rotation et translation horizontale seulement : ni echelle, ni rebond, ni
+ * fondu. `prefers-reduced-motion` fige tout sur l'etat final.
  */
-function RetourneMark({ size = 64 }: { size?: number }) {
+function RetourneMark({ size = 96 }: { size?: number }) {
   return (
     <div
       aria-hidden="true"
-      className="vl-motion flex flex-col font-display leading-[0.74]"
+      className="flex flex-col font-display leading-[0.74]"
       style={{ fontSize: size }}
     >
-      <span>V</span>
-      <span className="animate-retourne origin-center text-brand">V</span>
+      {/* Les deux V pivotent l'un vers l'autre et se figent exactement sur le
+          logo au repos : le haut finit droit, le bas finit a 180deg. Pas de
+          rognage ici — l'interlettrage serre depasse la boite de ligne. */}
+      <span className="animate-retourne block [animation-direction:reverse]">
+        V
+      </span>
+      <span className="animate-retourne block text-brand [animation-delay:140ms]">
+        V
+      </span>
     </div>
   );
 }
@@ -37,7 +47,8 @@ export function SuccessDialog({
     dialog.current?.showModal();
   }, []);
 
-  // Retire le parametre pour que la confirmation ne revienne pas au rechargement.
+  // Retire le parametre pour que la confirmation ne revienne pas au
+  // rechargement, et relit l'etat serveur si le webhook vient d'arriver.
   function dismiss() {
     dialog.current?.close();
     router.replace(pathname);
@@ -54,19 +65,26 @@ export function SuccessDialog({
       aria-labelledby="success-title"
       className="m-auto w-[min(28rem,calc(100vw-2rem))] border border-line bg-surface p-0 text-ink backdrop:bg-ink/70"
     >
-      <div className="vl-motion grid gap-6 p-8">
+      <div className="vl-motion grid gap-7 p-8">
         <RetourneMark />
-        <div className="vl-motion grid gap-3">
-          <span aria-hidden="true" className="animate-filet block h-px w-full bg-brand" />
-          <h2
-            id="success-title"
-            className="animate-glisse font-display text-4xl uppercase leading-none"
-          >
-            {title}
-          </h2>
-          <p className="animate-glisse text-[15px] leading-relaxed text-muted">
-            {message}
-          </p>
+        <div className="grid gap-3">
+          <span
+            aria-hidden="true"
+            className="animate-filet block h-px w-full bg-brand [animation-delay:640ms]"
+          />
+          <span className="block overflow-hidden">
+            <h2
+              id="success-title"
+              className="animate-glisse font-display text-4xl uppercase leading-[1.08] [animation-delay:720ms]"
+            >
+              {title}
+            </h2>
+          </span>
+          <span className="block overflow-hidden">
+            <p className="animate-glisse text-[15px] leading-relaxed text-muted [animation-delay:800ms]">
+              {message}
+            </p>
+          </span>
         </div>
         <button
           type="button"
