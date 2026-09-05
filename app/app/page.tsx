@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { LogoLockup } from "@/components/logo";
 import { Translator, type HistoryEntry } from "@/components/translator";
 import { UserMenu } from "@/components/user-menu";
 import { createClient } from "@/lib/supabase/server";
+import { readProfile } from "@/lib/supabase/profile";
+import { profileComplete, type Profile } from "@/lib/profile";
 
 export const metadata: Metadata = {
   title: "L'app — Verlan.ai",
@@ -24,8 +27,11 @@ export default async function AppPage() {
 
   let usage: { used: number; quota: number | null } | null = null;
   let history: HistoryEntry[] = [];
+  let profile: Profile | null = null;
 
   if (user) {
+    profile = await readProfile(user.id);
+    if (!profileComplete(profile)) redirect("/account?setup=1");
     const [quotaResult, historyResult] = await Promise.all([
       supabase.rpc("quota_status"),
       supabase
@@ -38,7 +44,7 @@ export default async function AppPage() {
     const row = Array.isArray(quotaResult.data)
       ? quotaResult.data[0]
       : quotaResult.data;
-    usage = { used: row?.used ?? 0, quota: row?.quota ?? null };
+    if (!quotaResult.error && row) usage = { used: row.used, quota: row.quota };
 
     const heure = new Intl.DateTimeFormat("fr-FR", {
       hour: "2-digit",
@@ -48,7 +54,8 @@ export default async function AppPage() {
     history = (historyResult.data ?? []).map((entry) => ({
       id: entry.id as string,
       input: entry.input_text as string,
-      output: ((entry.result as { result?: string } | null)?.result ?? "") as string,
+      output: ((entry.result as { result?: string } | null)?.result ??
+        "") as string,
       at: heure.format(new Date(entry.created_at as string)),
       vote: (entry.vote as 1 | -1 | null) ?? null,
     }));
@@ -64,12 +71,18 @@ export default async function AppPage() {
           {user ? (
             <UserMenu
               email={user.email ?? ""}
-              used={usage?.used ?? 0}
-              quota={usage?.quota ?? null}
+              profile={profile}
+              used={usage?.used}
+              quota={usage?.quota}
             />
           ) : (
             <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.12em]">
-              <span className="hidden text-muted sm:inline">MODE DÉMO</span>
+              <Link
+                href="/pricing"
+                className="inline-flex min-h-11 items-center px-2 text-muted hover:text-brand"
+              >
+                OFFRES
+              </Link>
               <Link
                 href="/login"
                 className="inline-flex min-h-11 items-center px-2 text-muted transition-colors duration-[120ms] hover:text-brand"
@@ -90,7 +103,8 @@ export default async function AppPage() {
       <main className="mx-auto w-full max-w-[1080px] px-5 pb-32 pt-10 sm:px-8 sm:pt-14">
         <div className="mx-auto max-w-[760px]">
           <h1 className="sr-only">
-            Verlan.ai — décode et transforme le français d&rsquo;aujourd&rsquo;hui
+            Verlan.ai — décode et transforme le français
+            d&rsquo;aujourd&rsquo;hui
           </h1>
           <Translator
             variant="app"
