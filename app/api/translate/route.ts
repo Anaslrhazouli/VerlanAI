@@ -130,7 +130,11 @@ export async function POST(request: Request) {
 
   /* --- 4. Appel IA ------------------------------------------------------- */
   try {
-    const { outputText, usage } = await requestTranslation(payload);
+    const explanationsEnabled = quota.explanations_enabled === true;
+    const { outputText, usage } = await requestTranslation(
+      payload,
+      explanationsEnabled,
+    );
 
     let modelJson: unknown;
     try {
@@ -145,6 +149,15 @@ export async function POST(request: Request) {
       logRequest({ ...meta, ...done(502) });
       return fail("UPSTREAM_ERROR", 502);
     }
+
+    const publicResult = explanationsEnabled
+      ? validated.data
+      : {
+          ...validated.data,
+          detectedRegisters: [],
+          terms: [],
+          contextNote: "",
+        };
 
     /* --- 5. Historique : best-effort. Le quota est déjà consommé, donc un
            échec d'écriture ne doit jamais priver l'utilisateur du résultat
@@ -186,9 +199,10 @@ export async function POST(request: Request) {
 
     logRequest({ ...meta, ...done(200, usage) });
     return NextResponse.json({
-      ...validated.data,
+      ...publicResult,
       translationId,
       historyEnabled: quota.history_enabled === true,
+      explanationsEnabled,
       usage: { used: quota.used, quota: quota.quota, period: quota.period },
     });
   } catch {

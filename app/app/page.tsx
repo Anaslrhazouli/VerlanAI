@@ -28,6 +28,7 @@ export default async function AppPage() {
 
   let usage: UsageStatus | null = null;
   let historyEnabled = false;
+  let explanationsEnabled = false;
   let history: HistoryEntry[] = [];
   let profile: Profile | null = null;
 
@@ -49,6 +50,7 @@ export default async function AppPage() {
     if (!quotaResult.error && row) {
       usage = { used: row.used, quota: row.quota, period: row.period };
       historyEnabled = row.history_enabled === true;
+      explanationsEnabled = row.explanations_enabled === true;
     }
 
     const heure = new Intl.DateTimeFormat("fr-FR", {
@@ -118,6 +120,7 @@ export default async function AppPage() {
             initialUsage={usage}
             initialHistory={history}
             initialHistoryEnabled={historyEnabled}
+            initialExplanationsEnabled={explanationsEnabled}
           />
         </div>
       </main>

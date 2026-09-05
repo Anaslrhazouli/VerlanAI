@@ -5,6 +5,7 @@ export const PLANS = {
     quotaLimit: 2,
     quotaPeriod: "lifetime",
     history: false,
+    explanations: false,
     description: "Pour découvrir les expressions qui t’échappent.",
   },
   basic: {
@@ -13,6 +14,7 @@ export const PLANS = {
     quotaLimit: 15,
     quotaPeriod: "week",
     history: true,
+    explanations: true,
     description: "Pour comprendre tes messages au quotidien.",
   },
   pro: {
@@ -21,6 +23,7 @@ export const PLANS = {
     quotaLimit: null,
     quotaPeriod: "none",
     history: true,
+    explanations: true,
     description: "Pour explorer et reformuler plus souvent.",
   },
 } as const;

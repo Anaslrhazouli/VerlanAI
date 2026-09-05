@@ -88,8 +88,8 @@ export default async function PricingPage() {
                   <li>Décode + Transforme, toutes les régions</li>
                   <li>
                     {plan.history
-                      ? "Explications et historique privé"
-                      : "Explications incluses · aucun historique"}
+                      ? "Explications détaillées et historique privé"
+                      : "Traduction sans explications ni historique"}
                   </li>
                   <li>Cartes à partager</li>
                 </ul>

@@ -4,7 +4,7 @@
 
 Le parcours d'inscription demande le nom complet. Après confirmation email (si activée), la première connexion mène à `/account` pour ajouter une photo. Les comptes existants incomplets passent par le même écran. La photo est ensuite modifiable, comme le nom, et apparaît dans les en-têtes de l'application, de l'accueil, des tarifs et du compte.
 
-`/pricing` présente Gratuit (2 traductions au total, sans historique), Basic (2 €/mois, 15/semaine avec historique) et Pro (5 €/mois, illimité avec historique). Les protections existantes de 20 demandes/minute et 100/24 h par adresse restent applicables. La semaine Basic repart le lundi à 00:00 UTC ; le quota gratuit ne se renouvelle pas.
+`/pricing` présente Gratuit (2 traductions au total, sans explications ni historique), Basic (2 €/mois, 15/semaine avec explications et historique) et Pro (5 €/mois, illimité avec explications et historique). Les protections existantes de 20 demandes/minute et 100/24 h par adresse restent applicables. La semaine Basic repart le lundi à 00:00 UTC ; le quota gratuit ne se renouvelle pas.
 
 Checkout, portail de facturation, webhooks et quotas sont implémentés. **Sans la configuration complète ci-dessous, les boutons payants sont désactivés et les routes de facturation refusent l'opération.** Un retour `?checkout=success` ne donne aucun droit : seule la synchronisation serveur d'un abonnement Stripe actif, non expiré et au prix reconnu le fait.
 
@@ -14,6 +14,7 @@ Projet : `odjfxslgzyqlmrdsubzn`. Après la migration profils/abonnements déjà 
 
 ```text
 supabase/migrations/20260905151751_tier_entitlements.sql
+supabase/migrations/20260905181500_explanation_entitlement.sql
 ```
 
 Avec le CLI authentifié et le projet lié :
@@ -26,7 +27,7 @@ supabase db push
 
 Vérifier que seules les migrations attendues sont proposées. Si le projet n'est pas lié, utiliser `supabase login`, puis `supabase link --project-ref odjfxslgzyqlmrdsubzn` ; saisir le mot de passe de base dans le terminal si demandé. Autre possibilité : exécuter la nouvelle migration dans le SQL Editor, en une transaction, puis réconcilier son historique CLI avant un futur `db push`.
 
-La première migration ajoute les profils et la facturation. La nouvelle migration applique les trois droits commerciaux, ajoute les compteurs par période et bloque l’historique de l’offre gratuite par RLS. Les rôles clients n'ont aucun droit d'écriture sur la facturation ni sur `profiles.plan`.
+La première migration ajoute les profils et la facturation. Les deux nouvelles migrations appliquent les trois droits commerciaux, ajoutent les compteurs par période, bloquent l’historique gratuit par RLS et exposent à l’API le droit aux explications. Les rôles clients n'ont aucun droit d'écriture sur la facturation ni sur `profiles.plan`.
 
 Le bucket public **`profilepic`** existant est réutilisé. La migration fixe ses types d'image et sa limite de stockage, et restreint les écritures au chemin `<auth.uid()>/avatar.jpg`, y compris en présence d'une ancienne policy permissive. Les autres buckets ne changent pas. Le lien d'une photo reste public ; les noms et les abonnements sont privés.
 

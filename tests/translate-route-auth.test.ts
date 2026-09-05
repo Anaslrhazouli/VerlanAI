@@ -58,6 +58,7 @@ function quotaAllows(
   quota: number | null = 15,
   period = "week",
   historyEnabled = true,
+  explanationsEnabled = true,
 ) {
   rpcMock.mockResolvedValue({
     data: [
@@ -67,6 +68,7 @@ function quotaAllows(
         quota,
         period,
         history_enabled: historyEnabled,
+        explanations_enabled: explanationsEnabled,
       },
     ],
     error: null,
@@ -76,7 +78,14 @@ function quotaAllows(
 function quotaDenies(used = 15, quota = 15, period = "week") {
   rpcMock.mockResolvedValue({
     data: [
-      { allowed: false, used, quota, period, history_enabled: true },
+      {
+        allowed: false,
+        used,
+        quota,
+        period,
+        history_enabled: true,
+        explanations_enabled: true,
+      },
     ],
     error: null,
   });
@@ -210,7 +219,7 @@ describe("POST /api/translate — quota", () => {
 describe("POST /api/translate — historique", () => {
   it("ne conserve rien pour l'offre gratuite", async () => {
     signedIn();
-    quotaAllows(1, 2, "lifetime", false);
+    quotaAllows(1, 2, "lifetime", false, false);
     modelReplies();
 
     const response = await POST(postRequest(DECODE));
@@ -220,6 +229,13 @@ describe("POST /api/translate — historique", () => {
     expect(insertMock).not.toHaveBeenCalled();
     expect(body.translationId).toBeNull();
     expect(body.historyEnabled).toBe(false);
+    expect(body.explanationsEnabled).toBe(false);
+    expect(body.detectedRegisters).toEqual([]);
+    expect(body.terms).toEqual([]);
+    expect(body.contextNote).toBe("");
+    expect(createMock.mock.calls[0][0].instructions).toContain(
+      "FREE PLAN OUTPUT",
+    );
   });
 
   it("enregistre la traduction pour le compte", async () => {

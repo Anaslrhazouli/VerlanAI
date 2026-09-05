@@ -111,7 +111,7 @@ export function AuthForm({
         <p className="text-[15px] leading-normal text-muted">
           {isLogin
             ? "Retrouve ton quota et, avec Basic ou Pro, ton historique."
-            : "2 traductions IA gratuites au total. Sans compte, seul le mode démo est disponible."}
+            : "2 traductions IA gratuites au total, sans explications ni historique. Sans compte, seul le mode démo est disponible."}
         </p>
       </div>
 

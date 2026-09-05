@@ -68,8 +68,9 @@ Déploiement :
 ### 3. Brancher le paiement
 
 Les plans existent déjà en base : `free` (2 traductions au total, sans
-historique), `basic` (15/semaine avec historique) et `pro` (illimité avec
-historique). `consume_quota()` lit ces droits depuis le plan de l'utilisateur.
+explications ni historique), `basic` (15/semaine avec explications et
+historique) et `pro` (illimité avec explications et historique).
+`consume_quota()` lit ces droits depuis le plan de l'utilisateur.
 
 - [x] Stripe Checkout pour `basic` (2 €/mois) et `pro` (5 €/mois) — achats désactivés sans configuration
 - [x] Synchronisation privée des abonnements et de `profiles.plan` via `service_role`, avec verrou par compte
@@ -79,6 +80,7 @@ historique). `consume_quota()` lit ces droits depuis le plan de l'utilisateur.
 - [x] Nom complet, photo `profilepic`, modification du profil et menu avec avatar
 - [x] Migration profils/abonnements `20260905131807_subscription_profiles.sql` appliquée à distance (confirmé par le propriétaire, 2026-09-05)
 - [ ] Appliquer la migration distante `20260905151751_tier_entitlements.sql`
+- [ ] Appliquer ensuite `20260905181500_explanation_entitlement.sql`
 - [ ] Renseigner les secrets/prix Stripe, `APP_URL` et la clé serveur Supabase ; configurer le portail et le webhook
 - [ ] Recette Stripe test puis live selon [le guide](docs/subscriptions.md)
 

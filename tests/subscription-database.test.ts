@@ -92,6 +92,7 @@ it("l'offre gratuite accorde 2 traductions au total et aucun historique", async 
       quota: 2,
       period: "lifetime",
       history_enabled: false,
+      explanations_enabled: false,
     },
   ]);
   expect((await db.query("select * from public.consume_quota()")).rows).toEqual([
@@ -101,6 +102,7 @@ it("l'offre gratuite accorde 2 traductions au total et aucun historique", async 
       quota: 2,
       period: "lifetime",
       history_enabled: false,
+      explanations_enabled: false,
     },
   ]);
   expect((await db.query("select * from public.consume_quota()")).rows).toEqual([
@@ -110,6 +112,7 @@ it("l'offre gratuite accorde 2 traductions au total et aucun historique", async 
       quota: 2,
       period: "lifetime",
       history_enabled: false,
+      explanations_enabled: false,
     },
   ]);
   await expect(
@@ -187,6 +190,7 @@ it("seul le serveur synchronise l'abonnement, et l'expiration retire le quota pa
         quota: 15,
         period: "week",
         history_enabled: true,
+        explanations_enabled: true,
       },
     ]);
   }
@@ -197,6 +201,7 @@ it("seul le serveur synchronise l'abonnement, et l'expiration retire le quota pa
       quota: 15,
       period: "week",
       history_enabled: true,
+      explanations_enabled: true,
     },
   ]);
   await db.exec(
@@ -216,6 +221,7 @@ it("seul le serveur synchronise l'abonnement, et l'expiration retire le quota pa
       quota: 2,
       period: "lifetime",
       history_enabled: false,
+      explanations_enabled: false,
     },
   ]);
   await db.exec("reset role; set role service_role");
@@ -238,6 +244,7 @@ it("seul le serveur synchronise l'abonnement, et l'expiration retire le quota pa
       quota: null,
       period: "none",
       history_enabled: true,
+      explanations_enabled: true,
     },
   ]);
   await db.exec("reset role");

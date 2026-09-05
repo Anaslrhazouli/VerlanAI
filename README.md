@@ -17,10 +17,11 @@ Ce n'est pas un dictionnaire : c'est une interprétation contextuelle par l'API 
 | Où | Dans le navigateur | Serveur |
 | Quota | Illimité | **2 au total** (plan `free`) |
 | Historique | Session uniquement | Basic et Pro uniquement |
+| Explications détaillées | Non | Basic et Pro uniquement |
 
 Le verrou est **côté serveur** : `/api/translate` répond `401` sans session, et le quota est consommé par une fonction Postgres atomique dont la limite est lue depuis le plan de l'utilisateur — jamais transmise par le client.
 
-Les offres `basic` (2 €/mois, 15/semaine avec historique) et `pro` (5 €/mois, traductions illimitées avec historique) sont intégrées à Stripe Checkout et au portail client. Les protections anti-abus s'appliquent à toutes les offres. Sans configuration Stripe, les achats restent désactivés. [Configuration et recette des abonnements](docs/subscriptions.md).
+Les offres `basic` (2 €/mois, 15/semaine avec explications et historique) et `pro` (5 €/mois, traductions illimitées avec explications et historique) sont intégrées à Stripe Checkout et au portail client. Les protections anti-abus s'appliquent à toutes les offres. Sans configuration Stripe, les achats restent désactivés. [Configuration et recette des abonnements](docs/subscriptions.md).
 
 L'inscription demande un **nom complet**, puis une **photo de profil** après connexion/confirmation. L'espace `/account` permet de les modifier ; le menu affiche le nom et l'avatar. Les photos sont stockées dans le bucket public Supabase `profilepic`, avec des écritures limitées au propriétaire.
 

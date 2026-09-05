@@ -27,6 +27,7 @@ vi.mock("@/lib/supabase/server", () => ({
           quota: 15,
           period: "week",
           history_enabled: true,
+          explanations_enabled: true,
         },
       ],
       error: null,

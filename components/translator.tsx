@@ -107,6 +107,7 @@ export function Translator({
   initialUsage = null,
   initialHistory = [],
   initialHistoryEnabled = false,
+  initialExplanationsEnabled = false,
 }: {
   variant: "landing" | "app";
   /** Faux => mode démo local par patterns, aucun appel réseau ni IA. */
@@ -115,6 +116,7 @@ export function Translator({
   /** Historique lu en base pour un compte connecté ; vide en mode démo. */
   initialHistory?: HistoryEntry[];
   initialHistoryEnabled?: boolean;
+  initialExplanationsEnabled?: boolean;
 }) {
   const isApp = variant === "app";
   const textareaId = useId();
@@ -133,6 +135,9 @@ export function Translator({
   const [history, setHistory] = useState<HistoryEntry[]>(initialHistory);
   const [usage, setUsage] = useState(initialUsage);
   const [historyEnabled, setHistoryEnabled] = useState(initialHistoryEnabled);
+  const [explanationsEnabled, setExplanationsEnabled] = useState(
+    initialExplanationsEnabled,
+  );
   const [quotaReached, setQuotaReached] = useState(false);
   const [translationId, setTranslationId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -244,6 +249,7 @@ export function Translator({
       const data = (await response.json()) as TranslationResult & {
         translationId?: string | null;
         historyEnabled?: boolean;
+        explanationsEnabled?: boolean;
         usage?: UsageStatus;
       };
       setResult(data);
@@ -252,6 +258,7 @@ export function Translator({
       setTranslationId(data.translationId ?? null);
       if (data.usage) setUsage(data.usage);
       setHistoryEnabled(data.historyEnabled === true);
+      setExplanationsEnabled(data.explanationsEnabled === true);
       if (data.historyEnabled)
         remember(text, data.result, data.translationId ?? null);
       // Le compteur de l'en-tete est rendu cote serveur : sans ce refresh il
@@ -412,6 +419,7 @@ export function Translator({
           busy={loading}
           onRerun={isApp ? () => void submit() : undefined}
           translationId={translationId}
+          showExplanations={explanationsEnabled}
         />
       ) : null}
     </div>
