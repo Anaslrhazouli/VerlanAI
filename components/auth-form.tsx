@@ -15,7 +15,13 @@ import {
 
 const INITIAL: AuthState = { error: null, notice: null };
 
-function SubmitButton({ label, pending: label2 }: { label: string; pending: string }) {
+function SubmitButton({
+  label,
+  pending: label2,
+}: {
+  label: string;
+  pending: string;
+}) {
   const { pending } = useFormStatus();
   return (
     <button
@@ -50,27 +56,50 @@ function ResendConfirmationForm({ email = "" }: { email?: string }) {
         Tu n&rsquo;as pas reçu ton lien de confirmation ?
       </label>
       <input
-        id="confirmation-email" name="email" type="email" required
-        autoComplete="email" defaultValue={email}
+        id="confirmation-email"
+        name="email"
+        type="email"
+        required
+        autoComplete="email"
+        defaultValue={email}
         className="min-h-11 w-full border border-ink bg-surface px-4 py-3 text-[17px] text-ink"
       />
       <SubmitButton label="RENVOYER LE LIEN" pending="ENVOI…" />
       <div aria-live="polite">
-        {state.error ? <p role="alert" className="text-[14px] text-error">{state.error}</p> : null}
-        {state.notice ? <p className="text-[14px] text-body">{state.notice}</p> : null}
+        {state.error ? (
+          <p role="alert" className="text-[14px] text-error">
+            {state.error}
+          </p>
+        ) : null}
+        {state.notice ? (
+          <p className="text-[14px] text-body">{state.notice}</p>
+        ) : null}
       </div>
     </form>
   );
 }
 
-export function AuthForm({ mode, initialError }: { mode: "login" | "signup"; initialError?: string }) {
+export function AuthForm({
+  mode,
+  initialError,
+}: {
+  mode: "login" | "signup";
+  initialError?: string;
+}) {
   const isLogin = mode === "login";
-  const [state, action] = useActionState(isLogin ? signIn : signUp, { ...INITIAL, error: initialError ?? null });
+  const [state, action] = useActionState(isLogin ? signIn : signUp, {
+    ...INITIAL,
+    error: initialError ?? null,
+  });
 
   return (
     <div className="mx-auto grid w-full max-w-[420px] gap-8">
       <div className="grid gap-5">
-        <Link href="/" aria-label="Verlan.ai — accueil" className="justify-self-start">
+        <Link
+          href="/"
+          aria-label="Verlan.ai — accueil"
+          className="justify-self-start"
+        >
           <LogoLockup size={22} />
         </Link>
         <h1
@@ -92,11 +121,40 @@ export function AuthForm({ mode, initialError }: { mode: "login" | "signup"; ini
 
       <div className="flex items-center gap-4" aria-hidden="true">
         <span className="h-px flex-1 bg-line" />
-        <span className="font-mono text-[10px] tracking-[0.12em] text-muted">OU</span>
+        <span className="font-mono text-[10px] tracking-[0.12em] text-muted">
+          OU
+        </span>
         <span className="h-px flex-1 bg-line" />
       </div>
 
       <form action={action} className="grid gap-4">
+        {!isLogin ? (
+          <>
+            <p className="font-mono text-[10px] leading-relaxed text-muted">
+              01 · TON COMPTE → 02 · TA PHOTO
+            </p>
+            <div className="grid gap-2">
+              <label
+                htmlFor="fullName"
+                className="font-mono text-[10px] tracking-[0.12em] text-muted"
+              >
+                NOM COMPLET
+              </label>
+              <input
+                id="fullName"
+                name="fullName"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={80}
+                className="min-h-11 w-full border border-ink bg-surface px-4 py-3 text-[17px] text-ink"
+              />
+              <p className="text-[13px] text-muted">
+                Tu ajouteras ta photo après la confirmation de ton compte.
+              </p>
+            </div>
+          </>
+        ) : null}
         <div className="grid gap-2">
           <label
             htmlFor="email"
@@ -140,7 +198,10 @@ export function AuthForm({ mode, initialError }: { mode: "login" | "signup"; ini
 
         <div aria-live="polite">
           {state.error ? (
-            <p role="alert" className="border border-error px-4 py-3 text-[15px] text-error">
+            <p
+              role="alert"
+              className="border border-error px-4 py-3 text-[15px] text-error"
+            >
               {state.error}
             </p>
           ) : null}
@@ -162,7 +223,10 @@ export function AuthForm({ mode, initialError }: { mode: "login" | "signup"; ini
           <summary className="min-h-11 cursor-pointer py-3 text-[14px] text-ink">
             Renvoyer mon lien de confirmation
           </summary>
-          <ResendConfirmationForm key={state.confirmationEmail ?? "retry"} email={state.confirmationEmail} />
+          <ResendConfirmationForm
+            key={state.confirmationEmail ?? "retry"}
+            email={state.confirmationEmail}
+          />
         </details>
       ) : null}
 

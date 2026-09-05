@@ -41,6 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
+      data-scroll-behavior="smooth"
       className={`${anton.variable} ${publicSans.variable} ${jetBrainsMono.variable}`}
     >
       <body className="bg-paper font-body text-ink antialiased">{children}</body>

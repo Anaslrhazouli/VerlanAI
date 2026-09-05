@@ -20,7 +20,9 @@ Ce n'est pas un dictionnaire : c'est une interprétation contextuelle par l'API 
 
 Le verrou est **côté serveur** : `/api/translate` répond `401` sans session, et le quota est consommé par une fonction Postgres atomique dont la limite est lue depuis le plan de l'utilisateur — jamais transmise par le client.
 
-Les plans `basic` (39/jour) et `pro` (illimité) existent déjà en base ; seul le paiement reste à brancher.
+Les offres `basic` (2 €/mois, 39/jour) et `pro` (5 €/mois, sans quota journalier de plan) sont intégrées à Stripe Checkout et au portail client. Les protections anti-abus s'appliquent à toutes les offres. Sans configuration Stripe, les achats restent désactivés. [Configuration et recette des abonnements](docs/subscriptions.md).
+
+L'inscription demande un **nom complet**, puis une **photo de profil** après connexion/confirmation. L'espace `/account` permet de les modifier ; le menu affiche le nom et l'avatar. Les photos sont stockées dans le bucket public Supabase `profilepic`, avec des écritures limitées au propriétaire.
 
 ## Prérequis
 
@@ -49,6 +51,11 @@ L'application tourne sur [http://localhost:3000](http://localhost:3000) — land
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé anonyme Supabase. **Publique par conception** — la sécurité repose sur la Row Level Security, pas sur le secret de la clé. Sans rapport avec `OPENAI_API_KEY`, qui reste strictement serveur. |
 | `UPSTASH_REDIS_REST_URL` | Endpoint HTTPS Redis pour les compteurs partagés. Obligatoire sur Vercel ; facultatif en développement. |
 | `UPSTASH_REDIS_REST_TOKEN` | Token Redis en écriture. Serveur uniquement. Ne jamais utiliser le préfixe `NEXT_PUBLIC_`. |
+| `APP_URL` | Origine canonique pour les retours Stripe ; HTTPS en production. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret serveur réservé à la synchronisation de facturation. |
+| `STRIPE_SECRET_KEY` | Clé secrète Stripe, côté serveur uniquement. |
+| `STRIPE_WEBHOOK_SECRET` | Secret de signature de la destination webhook. |
+| `STRIPE_PRICE_BASIC`, `STRIPE_PRICE_PRO` | Deux prix mensuels EUR Stripe, respectivement 2 € et 5 €. |
 
 ### Changer de modèle OpenAI
 
@@ -89,7 +96,7 @@ Le partage natif demande un contexte sécurisé (HTTPS, ou localhost pour le dé
 
 Deux suites, volontairement séparées :
 
-- **`pnpm test`** — validation Zod, `buildUserInput`, contrat de `/api/translate` (200 / 400 / 401 / 429 / 502 / 503), limitation des requêtes, confirmation email, mise en page des cartes et partage natif. OpenAI, Supabase et le transport Redis sont simulés ; aucune clé requise, aucun coût.
+- **`pnpm test`** — validation Zod, `buildUserInput`, contrat de `/api/translate` (200 / 400 / 401 / 429 / 502 / 503), limitation des requêtes, confirmation email, cartes, profils et facturation. Les transports externes sont simulés ; PostgreSQL/PGlite exécute les migrations et vérifie la RLS, Sharp traite les images et le vrai SDK Stripe vérifie les signatures. Aucune clé requise, aucun coût.
 - **`pnpm eval`** — les 12 fixtures linguistiques du cahier des charges (verlan, mélange fr-darija, Arabizi, ambiguïté, 3 intensités…) contre la vraie API, avec des assertions sémantiques souples. À lancer quand le prompt ou le modèle change.
 
 ## Build

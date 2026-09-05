@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useId, useRef, useState } from "react";
 
 import { HistoryList } from "@/components/history-list";
@@ -207,15 +208,20 @@ export function Translator({
         const body = await response.json().catch(() => null);
         if (body?.error === "QUOTA_EXCEEDED") {
           setQuotaReached(true);
-          if (body?.used != null) setUsage({ used: body.used, quota: body.quota });
+          if (body?.used != null)
+            setUsage({ used: body.used, quota: body.quota });
           router.refresh();
         } else {
-          setNotice(`Trop de demandes depuis ta connexion. Réessaie dans ${formatRetryDelay(Number(response.headers.get("Retry-After")))}. Ton quota n'a pas été débité.`);
+          setNotice(
+            `Trop de demandes depuis ta connexion. Réessaie dans ${formatRetryDelay(Number(response.headers.get("Retry-After")))}. Ton quota n'a pas été débité.`,
+          );
         }
         return;
       }
       if (response.status === 503) {
-        setNotice("Le service est temporairement indisponible. Réessaie dans une minute. Ton quota n'a pas été débité.");
+        setNotice(
+          "Le service est temporairement indisponible. Réessaie dans une minute. Ton quota n'a pas été débité.",
+        );
         return;
       }
       if (!response.ok) {
@@ -322,7 +328,10 @@ export function Translator({
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="border border-line bg-surface px-4 py-3 text-[15px] text-body">
+        <p
+          role="status"
+          className="border border-line bg-surface px-4 py-3 text-[15px] text-body"
+        >
           {notice}
         </p>
       ) : null}
@@ -337,8 +346,8 @@ export function Translator({
         MODE DÉMO · DICTIONNAIRE LOCAL, SANS IA
       </p>
       <p className="text-[14px] leading-normal text-body">
-        Substitution mot à mot. L&rsquo;analyse contextuelle par IA — le sens réel
-        selon la phrase — demande un compte.
+        Substitution mot à mot. L&rsquo;analyse contextuelle par IA — le sens
+        réel selon la phrase — demande un compte.
       </p>
       <a
         href="/signup"
@@ -352,12 +361,19 @@ export function Translator({
   const quotaBanner = quotaReached ? (
     <div className="grid gap-2 border border-brand bg-surface p-4" role="alert">
       <p className="font-mono text-[10px] tracking-[0.12em] text-brand">
-        QUOTA ATTEINT · {usage?.used ?? 0} / {usage?.quota ?? 5} AUJOURD&rsquo;HUI
+        QUOTA ATTEINT · {usage?.used ?? 0} / {usage?.quota ?? 5}{" "}
+        AUJOURD&rsquo;HUI
       </p>
       <p className="text-[14px] leading-normal text-body">
         Tu as utilisé tes traductions IA du jour. Le compteur repart demain — le
         mode démo reste disponible entre-temps.
       </p>
+      <Link
+        href="/pricing"
+        className="inline-flex min-h-11 w-fit items-center font-mono text-[11px] font-bold underline underline-offset-4 hover:text-brand"
+      >
+        BESOIN DE PLUS ? VOIR LES OFFRES
+      </Link>
     </div>
   ) : null;
 

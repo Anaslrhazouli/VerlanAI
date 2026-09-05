@@ -4,6 +4,8 @@ import { LogoLockup } from "@/components/logo";
 import { PermutationCycle } from "@/components/permutation-cycle";
 import { Translator } from "@/components/translator";
 import { createClient } from "@/lib/supabase/server";
+import { UserMenu } from "@/components/user-menu";
+import { readProfile } from "@/lib/supabase/profile";
 
 const MONO_LINK =
   "font-mono text-[11px] tracking-[0.12em] transition-colors duration-[120ms] hover:text-brand";
@@ -76,7 +78,10 @@ function MarqueeRow({ hidden = false }: { hidden?: boolean }) {
       className="flex w-1/2 flex-none gap-14 whitespace-nowrap px-7 py-5 font-display text-[26px] uppercase"
     >
       {SOURCES.map((source, index) => (
-        <span key={source} className={index % 2 === 1 ? "text-brand" : undefined}>
+        <span
+          key={source}
+          className={index % 2 === 1 ? "text-brand" : undefined}
+        >
           {source}
         </span>
       ))}
@@ -90,16 +95,20 @@ export default async function LandingPage() {
     data: { user },
   } = await supabase.auth.getUser();
   const signedIn = Boolean(user);
+  const profile = user ? await readProfile(user.id) : null;
 
   return (
     <div className="min-h-screen">
       {/* ------------------------------ Header ---------------------------- */}
       <header className="sticky top-0 z-40 border-b border-line bg-paper">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
           <Link href="/" aria-label="Verlan.ai — accueil">
             <LogoLockup size={22} />
           </Link>
-          <nav className="hidden gap-7 md:flex" aria-label="Navigation principale">
+          <nav
+            className="hidden gap-7 md:flex"
+            aria-label="Navigation principale"
+          >
             <a href="#produit" className={MONO_LINK}>
               PRODUIT
             </a>
@@ -112,13 +121,20 @@ export default async function LandingPage() {
             <a href="#api" className={MONO_LINK}>
               API
             </a>
+            <Link href="/pricing" className={MONO_LINK}>
+              OFFRES
+            </Link>
           </nav>
-          <Link
-            href={signedIn ? "/app" : "/signup"}
-            className="inline-flex min-h-11 items-center bg-ink px-4 py-3 font-mono text-[11px] font-bold tracking-[0.14em] text-paper transition-colors duration-[120ms] hover:bg-brand hover:text-ink"
-          >
-            {signedIn ? "OUVRIR L’APP" : "CRÉER UN COMPTE"}
-          </Link>
+          {user ? (
+            <UserMenu email={user.email ?? ""} profile={profile} />
+          ) : (
+            <Link
+              href={signedIn ? "/app" : "/signup"}
+              className="inline-flex min-h-11 items-center bg-ink px-4 py-3 font-mono text-[11px] font-bold tracking-[0.14em] text-paper transition-colors duration-[120ms] hover:bg-brand hover:text-ink"
+            >
+              {signedIn ? "OUVRIR L’APP" : "CRÉER UN COMPTE"}
+            </Link>
+          )}
         </div>
       </header>
 
@@ -138,7 +154,10 @@ export default async function LandingPage() {
             */}
             <h1
               className="grid font-display uppercase leading-[0.92] tracking-[0.005em]"
-              style={{ fontSize: "clamp(44px, 6.4vw, 104px)", overflowWrap: "break-word" }}
+              style={{
+                fontSize: "clamp(44px, 6.4vw, 104px)",
+                overflowWrap: "break-word",
+              }}
             >
               <span>Comprends</span>
               <span className="pb-[0.34em]">le français</span>
@@ -193,14 +212,19 @@ export default async function LandingPage() {
           </h2>
           <div className="grid gap-px border border-line bg-line [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))]">
             {PRODUCT_CARDS.map((card) => (
-              <div key={card.kicker} className="grid gap-4 bg-surface p-7 sm:p-8">
+              <div
+                key={card.kicker}
+                className="grid gap-4 bg-surface p-7 sm:p-8"
+              >
                 <p className="font-mono text-[11px] tracking-[0.12em] text-brand">
                   {card.kicker}
                 </p>
                 <p className="font-display text-[26px] uppercase leading-[1.05] sm:text-[30px]">
                   {card.title}
                 </p>
-                <p className="text-base leading-relaxed text-body">{card.body}</p>
+                <p className="text-base leading-relaxed text-body">
+                  {card.body}
+                </p>
               </div>
             ))}
           </div>
@@ -208,7 +232,10 @@ export default async function LandingPage() {
       </section>
 
       {/* ------------------------------- Split ------------------------------ */}
-      <section className="border-t border-line" aria-label="Exemple de décodage">
+      <section
+        className="border-t border-line"
+        aria-label="Exemple de décodage"
+      >
         <div className="grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))]">
           <div className="grid justify-items-end gap-3.5 px-5 py-16 text-right sm:px-8 sm:py-[88px]">
             <div className="grid max-w-[440px] justify-items-end gap-3.5">
@@ -271,7 +298,10 @@ export default async function LandingPage() {
                 <span className="font-display text-[30px] uppercase leading-none sm:text-[34px]">
                   {entry.word}
                 </span>
-                <span aria-hidden="true" className="font-mono text-base text-brand">
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-base text-brand"
+                >
                   ↓
                 </span>
                 <span className="text-[17px] leading-snug text-body">
@@ -287,7 +317,9 @@ export default async function LandingPage() {
       <section id="api" className="scroll-mt-20 bg-ink text-paper">
         <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-5 py-20 sm:px-8 sm:py-24 [grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))]">
           <div className="grid gap-5">
-            <p className="font-mono text-[11px] tracking-[0.12em] text-brand">API</p>
+            <p className="font-mono text-[11px] tracking-[0.12em] text-brand">
+              API
+            </p>
             <h2
               className="font-display uppercase leading-none"
               style={{ fontSize: "clamp(36px, 4vw, 56px)" }}
@@ -347,8 +379,8 @@ export default async function LandingPage() {
           <p className="max-w-[620px] text-[13px] leading-normal text-muted">
             Confidentialité : en mode démo, rien ne quitte ton navigateur. Avec
             un compte, tes traductions sont enregistrées dans ton historique
-            privé, que tu peux supprimer. Elles ne sont jamais conservées par
-            le fournisseur du modèle ni utilisées pour l&rsquo;entraîner, et
+            privé, que tu peux supprimer. Elles ne sont jamais conservées par le
+            fournisseur du modèle ni utilisées pour l&rsquo;entraîner, et
             n&rsquo;apparaissent jamais dans nos journaux serveur.
           </p>
         </div>

@@ -71,11 +71,15 @@ Les plans existent déjà en base : `plan_limits` contient `free` (5/jour),
 `basic` (39/jour) et `pro` (illimité). `consume_quota()` lit la limite depuis
 le plan de l'utilisateur. **Il ne manque que le paiement** — aucune refonte.
 
-- [ ] Stripe Checkout pour `basic` (2 €/mois) et `pro` (5 €/mois)
-- [ ] Webhook qui met à jour `profiles.plan` — via `service_role`, seul rôle qui contourne la RLS (volontairement, un utilisateur ne doit pas pouvoir se promouvoir)
-- [ ] Page de tarifs, et écran de bascule quand le quota est atteint
-- [ ] Gérer résiliation et échec de paiement → retour à `free`
-- [ ] Vérifier la signature du webhook — sans ça, n'importe qui peut s'offrir `pro`
+- [x] Stripe Checkout pour `basic` (2 €/mois) et `pro` (5 €/mois) — achats désactivés sans configuration
+- [x] Synchronisation privée des abonnements et de `profiles.plan` via `service_role`, avec verrou par compte
+- [x] Page Tarifs, accès depuis le quota atteint et espace Abonnement
+- [x] Résiliation en fin de période, expiration et impayés → quota gratuit, consommation du jour conservée
+- [x] Signature Stripe, doublons, ordre des événements et concurrence testés
+- [x] Nom complet, photo `profilepic`, modification du profil et menu avec avatar
+- [ ] Appliquer la migration distante `20260905131807_subscription_profiles.sql` et vérifier le vrai bucket
+- [ ] Renseigner les secrets/prix Stripe, `APP_URL` et la clé serveur Supabase ; configurer le portail et le webhook
+- [ ] Recette Stripe test puis live selon [le guide](docs/subscriptions.md)
 
 > Avant de construire ça : est-ce que des gens créent un compte ? Si la
 > conversion démo → compte est nulle, le paiement ne sauvera rien. Voir
@@ -106,7 +110,8 @@ le plan de l'utilisateur. **Il ne manque que le paiement** — aucune refonte.
 - [ ] Les 8 termes du lexique de la landing sont écrits en dur dans [app/page.tsx](app/page.tsx). C'est du contenu éditorial, pas une sortie IA — acceptable, mais à ne pas laisser grossir : ça finirait par ressembler au dictionnaire que le produit n'est pas
 - [ ] Bouton « signaler une mauvaise traduction » — présent dans la maquette, retiré faute de backend
 - [x] Partage d'une traduction en image : aperçu, PNG vertical, téléchargement et menu natif. Carte démo marquée « SANS IA », textes longs conservés. Validation sur iPhone physique à faire avant publication.
-- [ ] Le compteur `5/5` devrait indiquer l'heure de remise à zéro
+- [x] L'espace Abonnement indique la remise à zéro à minuit UTC
+- [ ] Favoris de traductions/termes et recherche dans l'historique — prochaine amélioration recommandée ([audit produit](docs/product-review.md))
 - [ ] Mode sombre : les tokens existent dans [app/globals.css](app/globals.css), aucun sélecteur ne les active
 
 ### Mesurer
