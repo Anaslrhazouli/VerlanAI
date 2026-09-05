@@ -53,18 +53,17 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   const auth = await authenticate(request);
   if (auth.failure) return auth.failure;
+  // Carte saisie seule, ou carte issue du paiement d'un abonnement.
   const input = z
-    .object({ setupIntentId: z.string().min(1).max(200) })
-    .strict()
+    .union([
+      z.object({ setupIntentId: z.string().min(1).max(200) }).strict(),
+      z.object({ paymentIntentId: z.string().min(1).max(200) }).strict(),
+    ])
     .safeParse(await request.json().catch(() => null));
   if (!input.success)
     return Response.json({ error: "INVALID_INPUT" }, { status: 400 });
   try {
-    await applyPaymentMethod(
-      billingServices(),
-      auth.user.id,
-      input.data.setupIntentId,
-    );
+    await applyPaymentMethod(billingServices(), auth.user.id, input.data);
     return Response.json({ ok: true });
   } catch (error) {
     return failed(error);

@@ -56,6 +56,7 @@ function Fields({ label, returnUrl }: { label: string; returnUrl: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saveCard, setSaveCard] = useState(true);
   const inFlight = useRef(false);
 
   async function submit(event: React.FormEvent) {
@@ -79,6 +80,14 @@ function Fields({ label, returnUrl }: { label: string; returnUrl: string }) {
       setBusy(false);
       return;
     }
+    // Le paiement a abouti : definir la carte par defaut ne doit jamais
+    // bloquer la confirmation, donc l'echec est silencieux.
+    if (saveCard && result.paymentIntent?.id)
+      await fetch("/api/billing/payment-method", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentIntentId: result.paymentIntent.id }),
+      }).catch(() => undefined);
     router.push("/account/billing?paiement=succes");
     router.refresh();
   }
@@ -86,6 +95,21 @@ function Fields({ label, returnUrl }: { label: string; returnUrl: string }) {
   return (
     <form onSubmit={submit} className="grid gap-6">
       <PaymentElement options={{ layout: "tabs" }} />
+      <label className="flex items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={saveCard}
+          onChange={(event) => setSaveCard(event.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+        />
+        <span>
+          Enregistrer cette carte pour mes prochains paiements.
+          <span className="mt-1 block text-xs text-muted">
+            Elle devient ta carte par defaut. Le renouvellement de ton
+            abonnement l’utilise dans tous les cas.
+          </span>
+        </span>
+      </label>
       {error ? (
         <p role="alert" className="text-sm text-error">
           {error}

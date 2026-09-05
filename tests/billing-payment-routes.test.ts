@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   price: vi.fn(),
   setupCreate: vi.fn(),
   setupRetrieve: vi.fn(),
+  piRetrieve: vi.fn(),
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
@@ -54,6 +55,7 @@ vi.mock("stripe", async (importOriginal) => {
         this.prices.retrieve = mocks.price;
         this.setupIntents.create = mocks.setupCreate;
         this.setupIntents.retrieve = mocks.setupRetrieve;
+        this.paymentIntents.retrieve = mocks.piRetrieve;
       }
     },
   };
@@ -147,6 +149,12 @@ beforeEach(() => {
     customer: "cus_1",
     status: "succeeded",
     payment_method: "pm_1",
+  });
+  mocks.piRetrieve.mockResolvedValue({
+    id: "pi_1",
+    customer: "cus_1",
+    status: "succeeded",
+    payment_method: "pm_9",
   });
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -293,5 +301,46 @@ it("rejette une carte qui appartient a un autre compte ou non validee", async ()
     request("payment-method", { setupIntentId: "seti_3" }, origin, "PUT"),
   );
   expect(unconfirmed.status).toBe(400);
+  expect(mocks.customerUpdate).not.toHaveBeenCalled();
+});
+
+// La case « enregistrer ma carte » envoie le PaymentIntent du paiement.
+it("enregistre la carte du paiement comme carte par defaut", async () => {
+  const response = await applyCard(
+    request("payment-method", { paymentIntentId: "pi_1" }, origin, "PUT"),
+  );
+  expect(response.status).toBe(200);
+  expect(mocks.customerUpdate).toHaveBeenCalledWith("cus_1", {
+    invoice_settings: { default_payment_method: "pm_9" },
+  });
+});
+
+it("refuse un PaymentIntent d'un autre compte et les corps mixtes", async () => {
+  mocks.piRetrieve.mockResolvedValue({
+    id: "pi_vol",
+    customer: "cus_intrus",
+    status: "succeeded",
+    payment_method: "pm_vol",
+  });
+  expect(
+    (
+      await applyCard(
+        request("payment-method", { paymentIntentId: "pi_vol" }, origin, "PUT"),
+      )
+    ).status,
+  ).toBe(400);
+  // Un corps qui melange les deux sources est rejete par le schema.
+  expect(
+    (
+      await applyCard(
+        request(
+          "payment-method",
+          { paymentIntentId: "pi_1", setupIntentId: "seti_1" },
+          origin,
+          "PUT",
+        ),
+      )
+    ).status,
+  ).toBe(400);
   expect(mocks.customerUpdate).not.toHaveBeenCalled();
 });

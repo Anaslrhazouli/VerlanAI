@@ -8,6 +8,7 @@ import {
   SUBSCRIPTION_LABELS,
 } from "@/lib/billing/plans";
 import { CancelSubscription } from "@/components/cancel-subscription";
+import { SuccessDialog } from "@/components/success-dialog";
 import {
   quotaCounterLabel,
   quotaHeading,
@@ -51,17 +52,29 @@ export default async function BillingPage({
         Mon abonnement.
       </h1>
       {params.paiement === "succes" || params.checkout === "success" ? (
-        <p role="status" className="mt-6 border-l-2 border-brand pl-4 text-sm">
-          Paiement recu. Ton offre s’active des la confirmation de Stripe.{" "}
-          <Link href="/account/billing" className="underline">
-            Actualiser l’etat
-          </Link>
-        </p>
+        plan === "free" ? (
+          <SuccessDialog
+            title="Paiement recu."
+            message="Ton offre s’active des la confirmation de Stripe. Ca prend quelques secondes."
+            cta="ACTUALISER"
+          />
+        ) : (
+          <SuccessDialog
+            title={`Bienvenue dans ${PLANS[plan].name}.`}
+            message={`Ton offre est active. ${
+              PLANS[plan].quotaLimit === null
+                ? "Traductions illimitees"
+                : `${PLANS[plan].quotaLimit} traductions par semaine`
+            }, explications detaillees et historique prive.`}
+            cta="COMMENCER"
+          />
+        )
       ) : null}
       {params.carte === "enregistree" ? (
-        <p role="status" className="mt-6 border-l-2 border-brand pl-4 text-sm">
-          Ta nouvelle carte est enregistree.
-        </p>
+        <SuccessDialog
+          title="Carte enregistree."
+          message="Tes prochains paiements utiliseront cette carte."
+        />
       ) : null}
       {subscription?.status === "incomplete" ? (
         <p role="status" className="mt-6 border-l-2 border-brand pl-4 text-sm">

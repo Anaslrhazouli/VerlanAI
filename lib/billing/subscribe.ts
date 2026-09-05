@@ -198,11 +198,11 @@ export async function createSetupIntent(
   return intent.client_secret;
 }
 
-/** Applique la carte validee a l'abonnement et au client. */
+/** Definit la carte validee comme moyen de paiement par defaut du compte. */
 export async function applyPaymentMethod(
   services: Services,
   userId: string,
-  setupIntentId: string,
+  source: { setupIntentId: string } | { paymentIntentId: string },
 ) {
   return withBillingLock(services, userId, async (owner) => {
     const { db, stripe } = services;
@@ -214,7 +214,11 @@ export async function applyPaymentMethod(
     if (error) throw new BillingError("BILLING_UNAVAILABLE");
     const customer = data?.stripe_customer_id as string | undefined;
     if (!customer) throw new BillingError("NO_SUBSCRIPTION", 409);
-    const intent = await stripe.setupIntents.retrieve(setupIntentId);
+    // Carte saisie seule (SetupIntent) ou carte du paiement d'abonnement.
+    const intent =
+      "setupIntentId" in source
+        ? await stripe.setupIntents.retrieve(source.setupIntentId)
+        : await stripe.paymentIntents.retrieve(source.paymentIntentId);
     const intentCustomer =
       typeof intent.customer === "string"
         ? intent.customer
