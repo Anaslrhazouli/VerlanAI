@@ -30,6 +30,40 @@
 
   --animate-marquee: vl-marquee 34s linear infinite;
 
+  /* Succes : le V se retourne (DESIGN.md §7 — rotation 180deg, jamais d'echelle). */
+  --animate-retourne: vl-retourne 420ms var(--ease-retour) both;
+  --animate-glisse: vl-glisse 300ms var(--ease-retour) both;
+  --animate-filet: vl-filet 400ms var(--ease-retour) both;
+
+  @keyframes vl-retourne {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* Revelation par le mouvement : le contenu entre depuis la gauche dans une
+     boite qui le rogne. Aucun fondu — on doit voir le trajet (DESIGN.md §7). */
+  @keyframes vl-glisse {
+    from {
+      transform: translateX(-102%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes vl-filet {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
   @keyframes vl-marquee {
     from {
       transform: translateX(0);
@@ -95,6 +129,15 @@ html {
   *,
   *::before,
   *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* DESIGN.md §7 : mouvement desactive, etat final conserve. */
+@media (prefers-reduced-motion: reduce) {
+  .vl-motion,
+  .vl-motion * {
     animation: none !important;
     transition: none !important;
   }

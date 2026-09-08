@@ -29,10 +29,10 @@ export function billingServices() {
     db: createAdminClient(),
   };
 }
-type Services = ReturnType<typeof billingServices>;
+export type Services = ReturnType<typeof billingServices>;
 
 /** Chaque écriture Stripe doit tenir dans un bail renouvelé (appel borné à 2 × 10 s). */
-async function renewLock(services: Services, userId: string, owner: string) {
+export async function renewLock(services: Services, userId: string, owner: string) {
   const { data, error } = await services.db.rpc("renew_billing_lock", {
     p_user_id: userId,
     p_owner: owner,

@@ -70,3 +70,12 @@ export const SUBSCRIPTION_LABELS: Record<string, string> = {
   paused: "En pause",
   trialing: "Période d’essai",
 };
+
+/**
+ * Un paiement non finalise (`incomplete`) n'accorde aucun droit : il ne doit
+ * donc jamais bloquer un nouvel achat ni se presenter comme un abonnement.
+ */
+const ENGAGED = ["active", "trialing", "past_due", "unpaid", "paused"];
+export function hasEngagedSubscription(subscription: Subscription | null) {
+  return Boolean(subscription && ENGAGED.includes(subscription.status));
+}

@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LogoLockup } from "@/components/logo";
 import { UserMenu } from "@/components/user-menu";
-import { BillingButton } from "@/components/billing-button";
-import { PLANS, currentPlan, type Plan } from "@/lib/billing/plans";
+import {
+  PLANS,
+  currentPlan,
+  hasEngagedSubscription,
+  type Plan,
+} from "@/lib/billing/plans";
 import { billingConfig } from "@/lib/billing/config";
 import { createClient } from "@/lib/supabase/server";
 import { readProfile } from "@/lib/supabase/profile";
@@ -108,20 +112,24 @@ export default async function PricingPage() {
                     >
                       CRÉER MON COMPTE
                     </Link>
-                  ) : subscription &&
-                    !["none", "canceled", "incomplete_expired"].includes(
-                      subscription.status,
-                    ) ? (
+                  ) : hasEngagedSubscription(subscription) ? (
                     <Link
                       href="/account/billing"
                       className="flex min-h-11 justify-center border border-current px-4 py-4 font-mono text-[11px]"
                     >
                       GÉRER MON ABONNEMENT
                     </Link>
-                  ) : (
-                    <BillingButton kind="checkout" plan={key} enabled={enabled}>
+                  ) : enabled ? (
+                    <Link
+                      href={`/account/billing/paiement?offre=${key}`}
+                      className="flex min-h-11 justify-center bg-brand px-4 py-4 font-mono text-[11px] text-ink hover:bg-ink hover:text-brand"
+                    >
                       CHOISIR {plan.name.toUpperCase()}
-                    </BillingButton>
+                    </Link>
+                  ) : (
+                    <span className="flex min-h-11 items-center justify-center border border-current px-4 py-4 font-mono text-[11px] opacity-50">
+                      BIENTÔT DISPONIBLE
+                    </span>
                   )}
                 </div>
               </section>

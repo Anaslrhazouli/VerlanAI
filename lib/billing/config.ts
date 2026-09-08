@@ -41,3 +41,9 @@ export function billingConfig() {
     return null;
   }
 }
+
+/** Cle publique Stripe : necessaire au formulaire de paiement integre. */
+export function stripePublishableKey() {
+  const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+  return key && key.startsWith("pk_") ? key : null;
+}
